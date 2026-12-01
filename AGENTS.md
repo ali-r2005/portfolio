@@ -1,6 +1,6 @@
 # Antigravity Agent Rules — Portfolio Project
 
-This repository is a Next.js developer portfolio with a Discord-inspired layout, built with Next.js 16 (App Router), React 19, Tailwind CSS v4, and TypeScript.
+This repository is a Next.js developer portfolio for Ali Rami with a top navbar layout (no sidebar), built with Next.js 16 (App Router), React 19, Tailwind CSS v4, and TypeScript.
 
 ---
 
@@ -11,6 +11,25 @@ This repository is a Next.js developer portfolio with a Discord-inspired layout,
   - Heed deprecation notices and adhere strictly to App Router conventions (`src/app/`).
 - **React 19**: Ensure proper usage of server components by default; add `"use client"` directive at the top of interactive client components.
 - **TypeScript & Path Aliases**: Use `@/*` alias for all imports from `./src/*` (e.g. `@/components/ui/card`, `@/lib/utils`, `@/data/projects`).
+
+### Current Site Structure
+
+Routes (`src/app/`):
+- `/` — Home (single scrolling portfolio page): banner, profile, About Me, What I Do, Projects, Tech Stack, Experience, Latest Writing, Contact (form with anchor `#contact`, using `src/components/contact-form.tsx`). Built in `src/app/page.tsx`. Keep the tone neutral and showcase-oriented: no sales or freelancing pitch on the home page.
+- `/projects` and `/projects/[slug]` — project list and detail pages.
+- `/services` — separate freelance landing page (case studies, services, its own contact form via `src/components/landing-page.tsx`). It stays in the navbar but is intentionally independent from the portfolio pages. Put all sales and freelancing copy here, not on the home page.
+- `/blog` and `/blog/[slug]` — posts read from Markdown files in `posts/` via `src/lib/posts.ts`.
+- `not-found.tsx` — 404 page.
+
+Removed routes (permanently redirected in `next.config.ts`): `/skills` and `/experience` → `/`, `/contact` → `/#contact`.
+
+Data sources (`src/data/`): `projects.ts`, `experience.ts`, `skills.ts`. Home reads all of these directly, so edit the data files to change content rather than the page markup.
+
+Navigation: `src/components/layout/navbar.tsx` holds the link list (Home, Projects, Services, Blog, Contact → `/#contact`). The header includes a theme toggle and a mobile menu.
+
+Server actions: `src/actions/contact.ts` (`sendContactEmail`, uses Resend). It is shared by the home page form and the `/services` form.
+
+Keep `src/app/sitemap.ts` in sync when a route is added or removed.
 
 ---
 

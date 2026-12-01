@@ -4,11 +4,11 @@ import { useState } from "react"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
-import { sendContactEmail } from "@/app/contact/actions"
+import { sendContactEmail } from "@/actions/contact"
 import {
   ExclamationTriangleIcon,
   CheckCircleIcon,
@@ -18,13 +18,11 @@ import {
   LinkIcon,
   Square3Stack3DIcon,
   ArrowRightIcon,
-  ChevronRightIcon,
   DocumentTextIcon,
   CheckIcon,
   PaperAirplaneIcon,
   SparklesIcon,
   ArrowPathIcon,
-  EnvelopeIcon,
 } from "@heroicons/react/24/outline"
 
 export function LandingPage() {

@@ -9,6 +9,13 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      { source: "/skills", destination: "/", permanent: true },
+      { source: "/experience", destination: "/", permanent: true },
+      { source: "/contact", destination: "/#contact", permanent: true },
+    ]
+  },
 }
 
 export default nextConfig
