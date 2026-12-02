@@ -1,0 +1,324 @@
+"use client"
+
+import { useEffect, useRef } from "react"
+
+/**
+ * Two real photographed hands and a real NASA moon, recoloured thermal-camera
+ * style in WebGL (brightness → indigo/violet/magenta/orange/yellow), drawn over
+ * a transparent canvas so the sky layers show through. Scroll (`--depth`)
+ * brings the hands together around the moon and warms everything toward dawn.
+ *
+ * Photos: Unsplash (free licence), moon by NASA via Unsplash.
+ */
+
+const VERT = `
+attribute vec2 aPos;
+uniform vec2 uRes;
+uniform vec2 uCenter;
+uniform vec2 uHalf;
+uniform float uRot;
+uniform float uFlip;
+varying vec2 vUv;
+void main() {
+  vec2 p = aPos * uHalf * vec2(uFlip, 1.0);
+  float c = cos(uRot), s = sin(uRot);
+  p = vec2(c * p.x - s * p.y, s * p.x + c * p.y) + uCenter;
+  vec2 clip = p / uRes * 2.0 - 1.0;
+  gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+  vUv = aPos * 0.5 + 0.5;
+}`
+
+const FRAG = `
+precision mediump float;
+varying vec2 vUv;
+uniform sampler2D uTex;
+uniform float uDepth;
+uniform float uGain;
+uniform float uOpacity;
+uniform float uMoon;
+uniform vec2 uTexSize;
+uniform vec4 uEdge; // fade widths: left, right, top, bottom
+
+vec3 ramp(float t, float d) {
+  vec3 c0 = vec3(0.03, 0.0, 0.2);
+  vec3 c1 = mix(vec3(0.22, 0.10, 0.95), vec3(0.50, 0.14, 0.60), d);
+  vec3 c2 = mix(vec3(0.62, 0.20, 1.00), vec3(0.88, 0.24, 0.50), d);
+  vec3 c3 = mix(vec3(1.00, 0.20, 0.56), vec3(1.00, 0.45, 0.30), d);
+  vec3 c4 = mix(vec3(1.00, 0.58, 0.14), vec3(1.00, 0.70, 0.25), d);
+  vec3 c5 = mix(vec3(1.00, 0.92, 0.30), vec3(1.00, 0.95, 0.60), d);
+  if (t < 0.2) return mix(c0, c1, t / 0.2);
+  if (t < 0.4) return mix(c1, c2, (t - 0.2) / 0.2);
+  if (t < 0.6) return mix(c2, c3, (t - 0.4) / 0.2);
+  if (t < 0.8) return mix(c3, c4, (t - 0.6) / 0.2);
+  return mix(c4, c5, (t - 0.8) / 0.2);
+}
+
+void main() {
+  vec2 uv = vUv;
+  float halo = 0.0;
+  float mask = 1.0;
+
+  if (uMoon > 0.5) {
+    // Show the moon smaller inside a bigger quad so its glow has room.
+    uv = (vUv - 0.5) * 1.7 + 0.5;
+    vec2 p = uv * uTexSize;
+    vec2 c = vec2(452.0, 118.0);
+    float r = 380.0;
+    float dist = length(p - c);
+    // Crescent: the lit disc minus an offset disc.
+    float inDisc = 1.0 - smoothstep(r - 3.0, r + 1.0, dist);
+    float cut = smoothstep(346.0, 352.0, length(p - vec2(612.0, 30.0)));
+    mask = inDisc * cut;
+    halo = exp(-max(dist - r, 0.0) / 60.0) * 0.5 * (dist > r ? 1.0 : 0.06);
+  }
+
+  vec3 col = texture2D(uTex, uv).rgb;
+  float lum = 0.5 * dot(col, vec3(0.299, 0.587, 0.114)) + 0.5 * max(col.r, max(col.g, col.b));
+  float l = pow(clamp(lum * uGain, 0.0, 1.0), 0.85);
+
+  float a = smoothstep(0.02, 0.16, lum) * mask;
+  a *= smoothstep(0.0, max(uEdge.x, 0.001), vUv.x) * smoothstep(0.0, max(uEdge.y, 0.001), 1.0 - vUv.x);
+  a *= smoothstep(0.0, max(uEdge.z, 0.001), vUv.y) * smoothstep(0.0, max(uEdge.w, 0.001), 1.0 - vUv.y);
+  vec3 rgb = ramp(l, uDepth);
+
+  if (uMoon > 0.5) {
+    vec3 hc = mix(vec3(0.55, 0.20, 1.0), vec3(1.0, 0.62, 0.22), uDepth);
+    float ha = halo * (1.0 - mask) * 0.6;
+    rgb = rgb * a + hc * ha;
+    a = max(a, ha);
+    gl_FragColor = vec4(rgb * uOpacity, a * uOpacity);
+    return;
+  }
+
+  gl_FragColor = vec4(rgb * a * uOpacity, a * uOpacity);
+}`
+
+function compile(gl: WebGLRenderingContext, type: number, src: string) {
+  const sh = gl.createShader(type)
+  if (!sh) return null
+  gl.shaderSource(sh, src)
+  gl.compileShader(sh)
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+    console.warn("[thermal-hands] shader error:", gl.getShaderInfoLog(sh))
+    return null
+  }
+  return sh
+}
+
+type Layer = { src: string; tex: WebGLTexture | null; w: number; h: number; ready: boolean }
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+
+export function ThermalHands() {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const gl = canvas.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: true })
+    if (!gl) return
+
+    const vs = compile(gl, gl.VERTEX_SHADER, VERT)
+    const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG)
+    const prog = gl.createProgram()
+    if (!vs || !fs || !prog) return
+    gl.attachShader(prog, vs)
+    gl.attachShader(prog, fs)
+    gl.linkProgram(prog)
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return
+    gl.useProgram(prog)
+
+    const buf = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf)
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
+    const loc = gl.getAttribLocation(prog, "aPos")
+    gl.enableVertexAttribArray(loc)
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+
+    gl.enable(gl.BLEND)
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+
+    const U = (n: string) => gl.getUniformLocation(prog, n)
+    const uRes = U("uRes"), uCenter = U("uCenter"), uHalf = U("uHalf"), uRot = U("uRot"), uFlip = U("uFlip")
+    const uDepth = U("uDepth"), uGain = U("uGain"), uOpacity = U("uOpacity"), uMoon = U("uMoon"), uTexSize = U("uTexSize"), uEdge = U("uEdge")
+    gl.uniform1i(U("uTex"), 0)
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const root = document.documentElement
+
+    const layers: Record<"moon" | "top" | "bottom", Layer> = {
+      moon: { src: "/dream/moon.jpg", tex: null, w: 900, h: 600, ready: false },
+      top: { src: "/dream/hand-top.jpg", tex: null, w: 800, h: 1200, ready: false },
+      bottom: { src: "/dream/hand-bottom.jpg", tex: null, w: 800, h: 1012, ready: false },
+    }
+
+    let raf = 0
+    let alive = true
+    let ready = false
+    let lastY = window.scrollY
+    let vel = 0
+
+    const draw = (now: number) => {
+      const w = canvas.width
+      const h = canvas.height
+      const dpr = w / window.innerWidth
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+      const u = Math.min(vh, vw * 1.5) // layout unit, so phones keep the composition
+
+      const depth = clamp01(parseFloat(root.style.getPropertyValue("--depth") || "0") || 0)
+      const t = reduceMotion ? 0 : now / 1000
+      const dS = reduceMotion ? 0 : Math.abs(window.scrollY - lastY)
+      lastY = window.scrollY
+      vel += (dS - vel) * 0.2
+
+      // Hands fade out into dawn near the very end
+      const fade = 1 - clamp01((depth - 0.82) / 0.16)
+      const wobble = Math.min(vel, 40) * 0.0016
+
+      gl.viewport(0, 0, w, h)
+      gl.clearColor(0, 0, 0, 0)
+      gl.clear(gl.COLOR_BUFFER_BIT)
+      gl.uniform2f(uRes, w, h)
+      gl.uniform1f(uDepth, depth)
+
+      const place = (
+        l: Layer,
+        cx: number,
+        cy: number,
+        height: number, // on-screen height of the quad in layout units
+        rot: number,
+        flip: number,
+        gain: number,
+        opacity: number,
+        moon: boolean,
+        edge: [number, number, number, number] = [0, 0, 0, 0],
+      ) => {
+        if (!l.ready || !l.tex) return
+        const hh = height * u * dpr
+        const hw = hh * (l.w / l.h)
+        gl.bindTexture(gl.TEXTURE_2D, l.tex)
+        gl.uniform2f(uCenter, cx * dpr, cy * dpr)
+        gl.uniform2f(uHalf, hw / 2, hh / 2)
+        gl.uniform1f(uRot, rot)
+        gl.uniform1f(uFlip, flip)
+        gl.uniform1f(uGain, gain)
+        gl.uniform1f(uOpacity, opacity)
+        gl.uniform1f(uMoon, moon ? 1 : 0)
+        gl.uniform2f(uTexSize, l.w, l.h)
+        gl.uniform4f(uEdge, edge[0], edge[1], edge[2], edge[3])
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+      }
+
+      const cxm = vw / 2
+      const approach = depth * 0.1
+      const bobA = Math.sin(t * 0.7) * 0.012
+      const bobB = Math.sin(t * 0.55 + 1.7) * 0.014
+
+      // Moon, between the hands: grows a little and warms as you scroll
+      place(
+        layers.moon,
+        cxm,
+        vh * 0.5 - depth * u * 0.04 + Math.sin(t * 0.9) * u * 0.01,
+        0.62 + depth * 0.14,
+        -0.5 + Math.sin(t * 0.4) * 0.05 + depth * 0.3,
+        1,
+        1.25,
+        fade,
+        true,
+      )
+
+      // Top hand reaches down (mirrored so the arm comes from the top-left)
+      place(
+        layers.top,
+        cxm - u * 0.02,
+        vh * 0.02 + (approach + bobA) * u + vel * 0.4,
+        1.05,
+        -Math.PI / 2 + 0.16 + wobble,
+        -1,
+        1.25,
+        fade,
+        false,
+        [0, 0.22, 0, 0.2],
+      )
+
+      // Bottom hand reaches up from the lower right
+      place(
+        layers.bottom,
+        cxm + u * 0.1,
+        vh * 0.88 - (approach + bobB) * u - vel * 0.4,
+        1.08,
+        -0.3 - wobble,
+        1,
+        1.5,
+        fade,
+        false,
+        [0, 0.2, 0, 0.18],
+      )
+    }
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2)
+      canvas.width = Math.ceil(window.innerWidth * dpr)
+      canvas.height = Math.ceil(window.innerHeight * dpr)
+      if (ready) draw(performance.now())
+    }
+
+    const loop = (now: number) => {
+      if (!alive) return
+      draw(now)
+      raf = requestAnimationFrame(loop)
+    }
+
+    const onReady = () => {
+      if (ready) return
+      ready = true
+      canvas.style.opacity = "1"
+      if (reduceMotion) {
+        draw(performance.now())
+      } else {
+        raf = requestAnimationFrame(loop)
+      }
+    }
+
+    // Load the photos into textures
+    ;(Object.keys(layers) as (keyof typeof layers)[]).forEach((k) => {
+      const l = layers[k]
+      const img = new Image()
+      img.onload = () => {
+        if (!alive) return
+        const tex = gl.createTexture()
+        gl.bindTexture(gl.TEXTURE_2D, tex)
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
+        l.tex = tex
+        l.w = img.naturalWidth
+        l.h = img.naturalHeight
+        l.ready = true
+        if (layers.moon.ready && layers.top.ready && layers.bottom.ready) onReady()
+      }
+      img.src = l.src
+    })
+
+    const onScroll = () => {
+      if (reduceMotion && ready) draw(performance.now())
+    }
+
+    resize()
+    window.addEventListener("resize", resize)
+    window.addEventListener("scroll", onScroll, { passive: true })
+
+    return () => {
+      alive = false
+      window.removeEventListener("resize", resize)
+      window.removeEventListener("scroll", onScroll)
+      if (raf) cancelAnimationFrame(raf)
+    }
+  }, [])
+
+  return <canvas ref={canvasRef} className="dream-hands" style={{ opacity: 0 }} />
+}
