@@ -152,7 +152,7 @@ export function ThermalHands() {
     const layers: Record<"moon" | "top" | "bottom", Layer> = {
       moon: { src: "/dream/moon.jpg", tex: null, w: 900, h: 600, ready: false },
       top: { src: "/dream/hand-top.jpg", tex: null, w: 800, h: 1200, ready: false },
-      bottom: { src: "/dream/hand-bottom.jpg", tex: null, w: 1000, h: 1500, ready: false },
+      bottom: { src: "/dream/hand-bottom.jpg", tex: null, w: 1400, h: 933, ready: false },
     }
 
     let raf = 0
@@ -269,13 +269,13 @@ export function ThermalHands() {
       // Bottom hand: arm from the lower right, palm up, fingers reaching for the moon
       placeAt(
         layers.bottom,
-        [680, 640],
-        [cx - 0.05 * u + sep * 0.75 - bobB * 0.5, cy + 0.15 * u + sep * 0.65 - bobB],
-        0.84,
-        0.62 - wobble - depth * 0.15,
-        -1,
-        1.05,
-        [0.3, 0, 0, 0.12],
+        [1148, 574],
+        [cx - 0.02 * u + sep * 0.75 - bobB * 0.5, cy + 0.11 * u + sep * 0.65 - bobB],
+        0.62,
+        -2.72 - wobble - depth * 0.15,
+        1,
+        1.6,
+        [0.15, 0, 0, 0],
       )
     }
 
