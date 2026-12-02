@@ -36,7 +36,7 @@ export function HeroPoster() {
             <span className="h-2.5 w-2.5 rounded-full bg-red-500 shadow-[0_0_10px_#ff2a2a]" />
             Rec 00:00
           </span>
-          <span>Vol. 01 / In the crowd</span>
+          <span>Vol. 01 / Falling</span>
         </div>
 
         {/* Name */}
@@ -63,7 +63,7 @@ export function HeroPoster() {
           </p>
 
           <p className="dream-wide text-[0.65rem] leading-relaxed text-white/70">
-            Walk with me a little longer. It gets weirder, and better, below.
+            Stay a little longer. It gets weirder, and better, below.
           </p>
 
           <div className="flex flex-col gap-3 md:items-end">
@@ -96,7 +96,7 @@ export function HeroPoster() {
 
       {/* Scroll cue */}
       <div className="dream-wide absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-[0.6rem] text-white/70">
-        Keep walking
+        Scroll to fall
         <ArrowDownIcon className="dream-cue size-5" />
       </div>
     </section>

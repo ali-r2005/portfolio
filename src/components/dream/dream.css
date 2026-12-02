@@ -1,7 +1,7 @@
 /* ------------------------------------------------------------------
-   Dreamscape: a thermal crowd that walks as you scroll + poster hero.
+   Dreamscape: scroll-driven thermal background + poster hero.
    --depth (0 → 1) is written by DreamBackground as the visitor scrolls:
-   0 = violet/red night, 1 = dawn.
+   0 = deep night, 1 = dawn.
 ------------------------------------------------------------------- */
 
 :root {
@@ -16,59 +16,151 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  /* Shown until the canvas paints */
-  background: linear-gradient(180deg, #c01c5a 0%, #6a1fc8 55%, #3a00c8 100%);
+  background: #05030f;
 }
 
-/* Drawn small, stretched to full screen: the softness is intentional */
-.dream-canvas {
+.dream-sky {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  /* Heavy blur like a long-exposure thermal shot; scaled up to hide soft edges */
-  filter: blur(5px) saturate(1.15);
-  transform: scale(1.04);
 }
 
-/* Real footage source: never shown, only fed to the thermal shader */
-.dream-video {
+/* Night: deep indigo, near-black edges */
+.dream-sky-night {
+  background: radial-gradient(120% 80% at 50% 25%, #2a0f7a 0%, #140838 45%, #05030f 100%);
+  opacity: calc(1 - var(--depth));
+}
+
+/* Mid-descent: violet to hot magenta, peaks around depth 0.5 */
+.dream-sky-mid {
+  background:
+    radial-gradient(90% 60% at 20% 80%, rgb(255 47 126 / 0.4), transparent 60%),
+    radial-gradient(90% 70% at 85% 25%, rgb(123 44 255 / 0.65), transparent 65%),
+    linear-gradient(180deg, #1c0a5a 0%, #6a1fb0 45%, #ff3d6e 100%);
+  opacity: calc(4 * var(--depth) * (1 - var(--depth)));
+}
+
+/* Dawn: violet sky melting into orange and yellow at the horizon */
+.dream-sky-dawn {
+  background: linear-gradient(180deg, #3a1a9a 0%, #8a2fb5 28%, #ff4f7a 55%, #ff9a2a 80%, #ffe066 100%);
+  opacity: calc(var(--depth) * var(--depth));
+}
+
+/* Slow drifting colour blobs */
+.dream-blob {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  opacity: 0.55;
+  animation: dream-drift 28s ease-in-out infinite alternate;
 }
 
-/* The WebGL thermal canvas has its own blur from the shader, so no CSS blur */
-.dream-thermal {
-  filter: saturate(1.1);
-  transform: none;
-  transition: opacity 1.2s ease;
+.dream-blob-a {
+  left: -20vmax;
+  top: -10vmax;
+  background: radial-gradient(circle, rgb(255 47 126 / 0.35), transparent 62%);
 }
 
-/* Heat-camera scan lines */
-.dream-scan {
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px);
-  mix-blend-mode: multiply;
-  opacity: 0.6;
+.dream-blob-b {
+  right: -25vmax;
+  bottom: -20vmax;
+  background: radial-gradient(circle, rgb(59 75 255 / 0.4), transparent 62%);
+  animation-duration: 36s;
+  animation-delay: -9s;
 }
 
-/* Keeps text readable once you leave the hero, then lifts again at dawn */
-.dream-scrim {
-  position: absolute;
-  inset: 0;
-  background: rgb(8 3 26);
-  opacity: calc(0.1 + min(var(--depth) * 10, 1) * 0.42 - max(0, var(--depth) - 0.8) * 1.2);
+@keyframes dream-drift {
+  to {
+    transform: translate3d(8vmax, 6vmax, 0) scale(1.15);
+  }
 }
 
 .dream-vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(120% 90% at 50% 40%, transparent 50%, rgb(2 1 10 / 0.5) 100%);
+  background: radial-gradient(120% 90% at 50% 40%, transparent 50%, rgb(2 1 10 / 0.55) 100%);
+}
+
+/* ---------- Hands + moon artwork ---------- */
+
+.dream-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Hands drift toward each other as you fall, then dissolve into dawn */
+.dream-hand-top {
+  transform: translateY(calc(var(--depth) * 120px));
+  opacity: calc(1 - max(0, var(--depth) - 0.7) * 3.4);
+}
+
+.dream-hand-bottom {
+  transform: translateY(calc(var(--depth) * -120px));
+  opacity: calc(1 - max(0, var(--depth) - 0.7) * 3.4);
+}
+
+.dream-float-a {
+  animation: dream-float 9s ease-in-out infinite alternate;
+}
+
+.dream-float-b {
+  animation: dream-float 11s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes dream-float {
+  from {
+    transform: translate3d(0, -10px, 0);
+  }
+  to {
+    transform: translate3d(0, 12px, 0);
+  }
+}
+
+/* The moon rises and swells toward sunrise */
+.dream-moon {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: translateY(calc(var(--depth) * -90px)) scale(calc(1 + var(--depth) * 0.9));
+}
+
+.dream-moon-dawn {
+  opacity: calc(var(--depth) * var(--depth) * 1.2);
+}
+
+.dream-moon-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dream-bob 7s ease-in-out infinite alternate;
+}
+
+@keyframes dream-bob {
+  from {
+    transform: translateY(-8px) rotate(-6deg);
+  }
+  to {
+    transform: translateY(8px) rotate(6deg);
+  }
+}
+
+.dream-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dream-twinkle 3.2s ease-in-out infinite;
+}
+
+@keyframes dream-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
 }
 
 /* ---------- Film grain (above everything) ---------- */
@@ -115,9 +207,9 @@
   max-width: 64rem;
   border: 1px solid rgb(255 255 255 / 0.22);
   border-radius: 28px;
-  background: rgb(6 3 18 / 0.4);
-  -webkit-backdrop-filter: blur(4px) saturate(1.2);
-  backdrop-filter: blur(4px) saturate(1.2);
+  background: rgb(6 3 18 / 0.58);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
   padding: clamp(1.5rem, 4vw, 3.5rem);
 }
 
@@ -217,12 +309,27 @@
     height: 100%;
     animation: none;
   }
+
+  .dream-blob {
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .dream-blob,
+  .dream-float-a,
+  .dream-float-b,
+  .dream-moon-spin,
+  .dream-spark,
   .dream-grain,
   .dream-in,
   .dream-cue {
     animation: none !important;
+  }
+
+  .dream-hand-top,
+  .dream-hand-bottom,
+  .dream-moon {
+    transform: none !important;
   }
 }
