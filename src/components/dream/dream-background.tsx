@@ -2,26 +2,8 @@
 
 import { useEffect } from "react"
 import "./dream.css"
+import { DreamStars } from "./dream-stars"
 import { ThermalHands } from "./thermal-hands"
-
-/**
- * Four-point sparkles scattered around the scene (SVG user units, 1000x1400).
- * `d` is the twinkle delay in seconds, `s` the scale.
- */
-const SPARKLES = [
-  { x: 140, y: 210, s: 1.1, d: 0 },
-  { x: 860, y: 140, s: 0.8, d: 0.6 },
-  { x: 300, y: 470, s: 0.7, d: 1.4 },
-  { x: 780, y: 520, s: 1, d: 0.3 },
-  { x: 110, y: 760, s: 0.9, d: 2.1 },
-  { x: 900, y: 820, s: 0.7, d: 1.1 },
-  { x: 610, y: 980, s: 0.8, d: 1.8 },
-  { x: 230, y: 1180, s: 1.1, d: 0.9 },
-  { x: 820, y: 1240, s: 0.9, d: 2.5 },
-  { x: 480, y: 250, s: 0.6, d: 1.6 },
-  { x: 690, y: 330, s: 0.7, d: 2.8 },
-  { x: 350, y: 880, s: 0.6, d: 0.2 },
-]
 
 /**
  * Fixed, full-screen dream. A scroll controller writes `--depth` (0 → 1) on
@@ -83,18 +65,9 @@ export function DreamBackground() {
         <div className="dream-blob dream-blob-a" />
         <div className="dream-blob dream-blob-b" />
 
+        <DreamStars />
         <ThermalHands />
 
-        <svg className="dream-art" viewBox="0 0 1000 1400" preserveAspectRatio="xMidYMid slice" focusable="false">
-          <defs>
-            <path id="dream-spark" d="M0 -10 Q1.5 -1.5 10 0 Q1.5 1.5 0 10 Q-1.5 1.5 -10 0 Q-1.5 -1.5 0 -10Z" fill="#e9c8ff" />
-          </defs>
-          {SPARKLES.map((p, i) => (
-            <g key={i} transform={`translate(${p.x} ${p.y}) scale(${p.s * 1.6})`}>
-              <use href="#dream-spark" className="dream-spark" style={{ animationDelay: `${p.d}s` }} />
-            </g>
-          ))}
-        </svg>
 
         <div className="dream-vignette" />
       </div>

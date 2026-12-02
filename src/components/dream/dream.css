@@ -344,3 +344,11 @@
   transition: opacity 1.2s ease;
   filter: drop-shadow(0 0 28px rgb(190 80 255 / 0.35));
 }
+
+/* Realistic starfield (2D canvas), behind the hands */
+.dream-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
