@@ -55,38 +55,41 @@ vec3 ramp(float t, float d) {
 
 void main() {
   vec2 uv = vUv;
-  float halo = 0.0;
-  float mask = 1.0;
+  float d = 0.0;
 
   if (uMoon > 0.5) {
-    // Show the moon smaller inside a bigger quad so its glow has room.
-    uv = (vUv - 0.5) * 1.7 + 0.5;
-    vec2 p = uv * uTexSize;
-    vec2 c = vec2(452.0, 118.0);
-    float r = 380.0;
-    float dist = length(p - c);
-    // Crescent: the lit disc minus an offset disc.
-    float inDisc = 1.0 - smoothstep(r - 3.0, r + 1.0, dist);
-    float cut = smoothstep(346.0, 352.0, length(p - vec2(612.0, 30.0)));
-    mask = inDisc * cut;
-    halo = exp(-max(dist - r, 0.0) / 60.0) * 0.5 * (dist > r ? 1.0 : 0.06);
+    // NASA moon photo (lit lower half) used as the surface; the crescent
+    // shape itself is cut in the shader so it reads like the poster.
+    vec2 q = (vUv - 0.5) * 4.0; // 1.0 = moon radius
+    d = length(q);
+    uv = (vec2(452.0, 118.0) + q * 380.0) / uTexSize;
   }
 
-  vec3 col = texture2D(uTex, uv).rgb;
+  vec3 col = texture2D(uTex, clamp(uv, 0.0, 1.0)).rgb;
+  float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
   float lum = 0.5 * dot(col, vec3(0.299, 0.587, 0.114)) + 0.5 * max(col.r, max(col.g, col.b));
   float l = pow(clamp(lum * uGain, 0.0, 1.0), 0.85);
 
-  float a = smoothstep(0.02, 0.16, lum) * mask;
+  float a = smoothstep(0.02, 0.16, lum) * inside;
   a *= smoothstep(0.0, max(uEdge.x, 0.001), vUv.x) * smoothstep(0.0, max(uEdge.y, 0.001), 1.0 - vUv.x);
   a *= smoothstep(0.0, max(uEdge.z, 0.001), vUv.y) * smoothstep(0.0, max(uEdge.w, 0.001), 1.0 - vUv.y);
   vec3 rgb = ramp(l, uDepth);
 
   if (uMoon > 0.5) {
-    vec3 hc = mix(vec3(0.55, 0.20, 1.0), vec3(1.0, 0.62, 0.22), uDepth);
-    float ha = halo * (1.0 - mask) * 0.6;
-    rgb = rgb * a + hc * ha;
-    a = max(a, ha);
-    gl_FragColor = vec4(rgb * uOpacity, a * uOpacity);
+    vec2 q = (vUv - 0.5) * 4.0;
+    float outer = 1.0 - smoothstep(0.975, 1.0, d);
+    float inner = smoothstep(0.96, 1.06, length(q - vec2(0.0, -0.36)));
+    float lit = outer * inner;
+    // Brighter toward the limb, like real sunlight on a crescent
+    float tone = clamp(lum * uGain * (0.75 + 0.45 * smoothstep(0.6, 1.0, d)), 0.0, 1.0);
+    vec3 mc = ramp(mix(0.62, 1.0, tone), uDepth);
+    float ghost = outer * (1.0 - lit) * 0.07;
+    float halo = exp(-max(d - 0.95, 0.0) / 0.38) * (1.0 - lit) * mix(0.42, 0.55, 1.0 - outer);
+    vec3 gc = mix(vec3(0.30, 0.22, 0.90), vec3(0.95, 0.55, 0.30), uDepth) * (0.6 + lum);
+    vec3 hc = mix(vec3(0.62, 0.24, 1.0), vec3(1.0, 0.62, 0.22), uDepth);
+    vec3 outc = mc * lit + gc * ghost + hc * halo;
+    float oa = clamp(lit + ghost + halo, 0.0, 1.0);
+    gl_FragColor = vec4(outc * uOpacity, oa * uOpacity);
     return;
   }
 
@@ -171,9 +174,6 @@ export function ThermalHands() {
       const dS = reduceMotion ? 0 : Math.abs(window.scrollY - lastY)
       lastY = window.scrollY
       vel += (dS - vel) * 0.2
-
-      // Hands fade out into dawn near the very end
-      const fade = 1 - clamp01((depth - 0.82) / 0.16)
       const wobble = Math.min(vel, 40) * 0.0016
 
       gl.viewport(0, 0, w, h)
@@ -196,7 +196,7 @@ export function ThermalHands() {
       ) => {
         if (!l.ready || !l.tex) return
         const hh = height * u * dpr
-        const hw = hh * (l.w / l.h)
+        const hw = moon ? hh : hh * (l.w / l.h)
         gl.bindTexture(gl.TEXTURE_2D, l.tex)
         gl.uniform2f(uCenter, cx * dpr, cy * dpr)
         gl.uniform2f(uHalf, hw / 2, hh / 2)
@@ -210,49 +210,71 @@ export function ThermalHands() {
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
       }
 
-      const cxm = vw / 2
-      const approach = depth * 0.1
-      const bobA = Math.sin(t * 0.7) * 0.012
-      const bobB = Math.sin(t * 0.55 + 1.7) * 0.014
+      /**
+       * Place a photo so that one point of it (anchor, in image pixels) lands
+       * on a screen point. Used to put the fingertips exactly where we want.
+       */
+      const placeAt = (
+        l: Layer,
+        anchor: [number, number],
+        target: [number, number],
+        height: number,
+        rot: number,
+        flip: number,
+        gain: number,
+        edge: [number, number, number, number],
+      ) => {
+        const k = (height * u) / l.h
+        const rx = (anchor[0] - l.w / 2) * flip * k
+        const ry = (anchor[1] - l.h / 2) * k
+        const c = Math.cos(rot)
+        const s = Math.sin(rot)
+        place(l, target[0] - (c * rx - s * ry), target[1] - (s * rx + c * ry), height, rot, flip, gain, 1, false, edge)
+      }
 
-      // Moon, between the hands: grows a little and warms as you scroll
+      const cx = vw / 2
+      const cy = vh / 2
+
+      // The hands start almost touching around the moon and drift apart,
+      // mostly toward the end of the page. The moon stays where it is.
+      const sep = Math.pow(depth, 1.6) * 0.42 * u
+      const bobA = Math.sin(t * 0.7) * 0.008 * u
+      const bobB = Math.sin(t * 0.55 + 1.7) * 0.009 * u
+
+      // Moon: small real crescent, lit side to the lower left like the poster
       place(
         layers.moon,
-        cxm,
-        vh * 0.5 - depth * u * 0.04 + Math.sin(t * 0.9) * u * 0.01,
-        0.62 + depth * 0.14,
-        -0.5 + Math.sin(t * 0.4) * 0.05 + depth * 0.3,
+        cx,
+        cy + Math.sin(t * 0.9) * u * 0.004,
+        0.26,
+        0.8 + Math.sin(t * 0.4) * 0.03,
         1,
-        1.25,
-        fade,
+        1.35,
+        1,
         true,
       )
 
-      // Top hand reaches down (mirrored so the arm comes from the top-left)
-      place(
+      // Top hand: arm from the upper left, back of the hand, fingers hanging down
+      placeAt(
         layers.top,
-        cxm - u * 0.02,
-        vh * 0.02 + (approach + bobA) * u + vel * 0.4,
-        1.05,
-        -Math.PI / 2 + 0.16 + wobble,
+        [170, 550],
+        [cx + 0.05 * u - sep * 0.8 + bobA * 0.6, cy - 0.085 * u - sep * 0.6 + bobA],
+        0.96,
+        1.43 + wobble - depth * 0.15,
         -1,
         1.25,
-        fade,
-        false,
         [0, 0.22, 0, 0.2],
       )
 
-      // Bottom hand reaches up from the lower right
-      place(
+      // Bottom hand: arm from the lower right, palm up, fingers reaching for the moon
+      placeAt(
         layers.bottom,
-        cxm + u * 0.1,
-        vh * 0.88 - (approach + bobB) * u - vel * 0.4,
-        1.08,
-        -0.3 - wobble,
+        [250, 300],
+        [cx - 0.045 * u + sep * 0.75 - bobB * 0.5, cy + 0.095 * u + sep * 0.65 - bobB],
+        0.75,
+        -0.45 - wobble + depth * 0.15,
         1,
         1.5,
-        fade,
-        false,
         [0, 0.2, 0, 0.18],
       )
     }
