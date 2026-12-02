@@ -11,11 +11,9 @@ import { skills } from "@/data/skills"
 import { ContactForm } from "@/components/contact-form"
 import { DreamBackground } from "@/components/dream/dream-background"
 import { HeroPoster } from "@/components/dream/hero-poster"
+import { AlbumCard, type Album } from "@/components/dream/album-card"
 import { getSortedPostsData } from "@/lib/posts"
 import {
-  CodeBracketIcon,
-  CpuChipIcon,
-  LinkIcon,
   ArrowRightIcon,
   EnvelopeIcon,
 } from "@heroicons/react/24/outline"
@@ -39,8 +37,7 @@ export const metadata: Metadata = {
   },
 }
 
-const sectionLabelClass =
-  "mb-6 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground"
+const sectionLabelClass = "dream-section-title mb-8"
 
 export default function HomePage() {
   const jsonLdData = {
@@ -76,24 +73,45 @@ export default function HomePage() {
     "Over the past few years I've worked across the full stack, but recently I've been deeply focused on the JavaScript and TypeScript ecosystem, building modern web applications, automation platforms, and developer tools. Whether it's designing an API, architecting a system, or refining a user experience, I enjoy building software that solves real world problems and continuously learning better ways to do it."
   ]
 
-  const focusAreas = [
+  const focusAreas: Album[] = [
     {
       title: "Full-Stack Web Development",
-      icon: <CodeBracketIcon className="size-5 text-primary" />,
+      cover: "Front to Back",
+      art: "layers",
       description:
         "I build web applications with Next.js, React and TypeScript, from the database and API to the interface.",
+      tracks: [
+        { name: "Next.js", length: "3:41" },
+        { name: "React", length: "2:58" },
+        { name: "TypeScript", length: "4:12" },
+        { name: "Databases & APIs", length: "3:27" },
+      ],
     },
     {
       title: "Business Automation",
-      icon: <CpuChipIcon className="size-5 text-primary" />,
+      cover: "While You Sleep",
+      art: "loops",
       description:
         "I automate repetitive business processes with n8n workflows and internal tools, such as lead handling and proposal generation.",
+      tracks: [
+        { name: "n8n Workflows", length: "3:09" },
+        { name: "Lead Handling", length: "2:44" },
+        { name: "Proposal Generation", length: "4:01" },
+        { name: "Internal Tools", length: "3:33" },
+      ],
     },
     {
       title: "Systems Integration",
-      icon: <LinkIcon className="size-5 text-primary" />,
+      cover: "Connected",
+      art: "orbit",
       description:
         "I connect CRM and ERP systems like Frappe CRM and ERPNext through APIs and webhooks so data flows between tools.",
+      tracks: [
+        { name: "Frappe CRM", length: "3:18" },
+        { name: "ERPNext", length: "3:52" },
+        { name: "Webhooks", length: "2:36" },
+        { name: "REST APIs", length: "3:05" },
+      ],
     },
   ]
 
@@ -109,7 +127,6 @@ export default function HomePage() {
         {/* About Me Section */}
         <div className="mb-8 border-b border-border pb-8">
           <h2 className={sectionLabelClass}>
-            <span className="h-3.5 w-3.5 rounded-full bg-primary" />
             About Me
           </h2>
           <Card className="border-border bg-card p-6 md:p-8">
@@ -126,22 +143,11 @@ export default function HomePage() {
         {/* What I Do */}
         <div className="mb-8 border-b border-border pb-8">
           <h2 className={sectionLabelClass}>
-            <span className="h-3.5 w-3.5 rounded-full bg-primary" />
             What I Do
           </h2>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {focusAreas.map((area) => (
-              <Card key={area.title} className="border-border bg-card p-6 md:p-8">
-                <CardHeader className="p-0 pb-4">
-                  <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-sidebar">
-                    {area.icon}
-                  </div>
-                  <CardTitle className="text-lg font-semibold text-foreground">{area.title}</CardTitle>
-                </CardHeader>
-                <CardContent className="p-0 pt-2">
-                  <p className="text-base leading-relaxed text-text-secondary">{area.description}</p>
-                </CardContent>
-              </Card>
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+            {focusAreas.map((album, i) => (
+              <AlbumCard key={album.title} album={album} index={i} />
             ))}
           </div>
         </div>
@@ -149,7 +155,6 @@ export default function HomePage() {
         {/* Projects */}
         <div className="mb-8 border-b border-border pb-8">
           <h2 className={sectionLabelClass}>
-            <span className="h-3.5 w-3.5 rounded-full bg-primary" />
             Projects
           </h2>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -189,7 +194,6 @@ export default function HomePage() {
         {/* Tech Stack */}
         <div className="mb-8 border-b border-border pb-8">
           <h2 className={sectionLabelClass}>
-            <span className="h-3.5 w-3.5 rounded-full bg-primary" />
             Tech Stack
           </h2>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -215,7 +219,6 @@ export default function HomePage() {
         {/* Experience */}
         <div className="mb-8 border-b border-border pb-8">
           <h2 className={sectionLabelClass}>
-            <span className="h-3.5 w-3.5 rounded-full bg-primary" />
             Experience
           </h2>
           <div className="relative pl-8">
@@ -243,7 +246,6 @@ export default function HomePage() {
         {/* Latest Writing */}
         <div className="mb-8 border-b border-border pb-8">
           <h2 className={sectionLabelClass}>
-            <span className="h-3.5 w-3.5 rounded-full bg-primary" />
             Latest Writing
           </h2>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -274,7 +276,6 @@ export default function HomePage() {
         {/* Contact */}
         <div id="contact" className="mb-8 scroll-mt-24">
           <h2 className={sectionLabelClass}>
-            <span className="h-3.5 w-3.5 rounded-full bg-primary" />
             Contact
           </h2>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
