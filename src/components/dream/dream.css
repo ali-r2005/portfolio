@@ -1,5 +1,6 @@
 /* ------------------------------------------------------------------
-   Dreamscape: scroll-driven thermal background + poster hero.
+   Dreamscape background (every page) + home-only hands layer + poster hero.
+   Colours, type and cards live in globals.css (the design system).
    --depth (0 → 1) is written by DreamBackground as the visitor scrolls:
    0 = deep night, 1 = dawn.
 ------------------------------------------------------------------- */
@@ -82,87 +83,6 @@
   background: radial-gradient(120% 90% at 50% 40%, transparent 50%, rgb(2 1 10 / 0.55) 100%);
 }
 
-/* ---------- Hands + moon artwork ---------- */
-
-.dream-art {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-/* Hands drift toward each other as you fall, then dissolve into dawn */
-.dream-hand-top {
-  transform: translateY(calc(var(--depth) * 120px));
-  opacity: calc(1 - max(0, var(--depth) - 0.7) * 3.4);
-}
-
-.dream-hand-bottom {
-  transform: translateY(calc(var(--depth) * -120px));
-  opacity: calc(1 - max(0, var(--depth) - 0.7) * 3.4);
-}
-
-.dream-float-a {
-  animation: dream-float 9s ease-in-out infinite alternate;
-}
-
-.dream-float-b {
-  animation: dream-float 11s ease-in-out infinite alternate-reverse;
-}
-
-@keyframes dream-float {
-  from {
-    transform: translate3d(0, -10px, 0);
-  }
-  to {
-    transform: translate3d(0, 12px, 0);
-  }
-}
-
-/* The moon rises and swells toward sunrise */
-.dream-moon {
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: translateY(calc(var(--depth) * -90px)) scale(calc(1 + var(--depth) * 0.9));
-}
-
-.dream-moon-dawn {
-  opacity: calc(var(--depth) * var(--depth) * 1.2);
-}
-
-.dream-moon-spin {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: dream-bob 7s ease-in-out infinite alternate;
-}
-
-@keyframes dream-bob {
-  from {
-    transform: translateY(-8px) rotate(-6deg);
-  }
-  to {
-    transform: translateY(8px) rotate(6deg);
-  }
-}
-
-.dream-spark {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: dream-twinkle 3.2s ease-in-out infinite;
-}
-
-@keyframes dream-twinkle {
-  0%,
-  100% {
-    opacity: 0.25;
-    transform: scale(0.7);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.1);
-  }
-}
-
 /* ---------- Film grain (above everything) ---------- */
 
 .dream-grain {
@@ -225,23 +145,6 @@
   letter-spacing: 0.22em;
 }
 
-.dream-name {
-  font-family: var(--font-thin), system-ui, sans-serif;
-  font-weight: 200;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-size: clamp(3.2rem, 12.5vw, 10rem);
-  line-height: 0.95;
-  color: #fff;
-  text-shadow: 0 0 40px rgb(255 120 80 / 0.35);
-}
-
-.dream-heatbar {
-  height: 14px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #2a1bff, #a01cff, #ff2a2a, #ff9a1f, #f6ff1f);
-}
-
 /* Fade + de-blur entrance */
 .dream-in {
   animation: dream-in 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -277,30 +180,6 @@
   }
 }
 
-/* ---------- Glass treatment for the rest of the home page ---------- */
-
-/* Warm thermal accent in place of the old muted red */
-.dream-home {
-  --primary: #ff8a3d;
-  --primary-foreground: #1a0a00;
-}
-
-.dream-home [data-slot="card"] {
-  background: rgb(12 7 32 / 0.55);
-  -webkit-backdrop-filter: blur(18px) saturate(1.3);
-  backdrop-filter: blur(18px) saturate(1.3);
-  --tw-ring-color: rgb(255 255 255 / 0.12);
-}
-
-.dream-home .text-muted-foreground {
-  color: rgb(255 255 255 / 0.82);
-  text-shadow: 0 1px 14px rgb(0 0 0 / 0.5);
-}
-
-.dream-home .border-border {
-  border-color: rgb(255 255 255 / 0.14);
-}
-
 /* ---------- Lighter on phones, calm for reduced motion ---------- */
 
 @media (max-width: 767px) {
@@ -318,20 +197,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dream-blob,
-  .dream-float-a,
-  .dream-float-b,
-  .dream-moon-spin,
-  .dream-spark,
   .dream-grain,
   .dream-in,
   .dream-cue {
     animation: none !important;
-  }
-
-  .dream-hand-top,
-  .dream-hand-bottom,
-  .dream-moon {
-    transform: none !important;
   }
 }
 
@@ -353,16 +222,10 @@
   height: 100%;
 }
 
-/* ---------- Section titles ---------- */
-
-.dream-section-title {
-  font-family: var(--font-thin), system-ui, sans-serif;
-  font-weight: 300;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  line-height: 1;
-  color: #fff;
-  text-shadow: 0 0 32px rgb(255 120 80 / 0.3);
+/* Full-screen transparent layer for home-only artwork (hands + moon) */
+.dream-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
 }
-

@@ -17,7 +17,7 @@ This repository is a Next.js developer portfolio for Ali Rami with a top navbar 
 Routes (`src/app/`):
 - `/` — Home (single scrolling portfolio page): banner, profile, About Me, Projects, Tech Stack, Experience, Latest Writing, Contact (form with anchor `#contact`, using `src/components/contact-form.tsx`). Built in `src/app/page.tsx`. Keep the tone neutral and showcase-oriented: no sales or freelancing pitch on the home page.
 - `/projects` and `/projects/[slug]` — project list and detail pages.
-- `/services` — separate freelance landing page (case studies, services, its own contact form via `src/components/landing-page.tsx`). It stays in the navbar but is intentionally independent from the portfolio pages. Put all sales and freelancing copy here, not on the home page.
+- `/services` — freelance landing page (case studies, services, its own contact form via `src/components/landing-page.tsx`), styled with the same design system. Put sales and freelancing copy here, not on the home page.
 - `/blog` and `/blog/[slug]` — posts read from Markdown files in `posts/` via `src/lib/posts.ts`.
 - `not-found.tsx` — 404 page.
 
@@ -25,7 +25,7 @@ Removed routes (permanently redirected in `next.config.ts`): `/skills` and `/exp
 
 Data sources (`src/data/`): `projects.ts`, `experience.ts`, `skills.ts`. Home reads all of these directly, so edit the data files to change content rather than the page markup.
 
-Navigation: `src/components/layout/navbar.tsx` holds the link list (Home, Projects, Services, Blog, Contact → `/#contact`). The header includes a theme toggle and a mobile menu.
+Navigation: `src/components/layout/navbar.tsx` holds the link list (Home, Projects, Services, Blog, Contact → `/#contact`) with a mobile menu; `footer.tsx` repeats it.
 
 Server actions: `src/actions/contact.ts` (`sendContactEmail`, uses Resend). It is shared by the home page form and the `/services` form.
 
@@ -35,65 +35,34 @@ Keep `src/app/sitemap.ts` in sync when a route is added or removed.
 
 ## 2. Icon Requirements
 
-- **Strict Library Standard**: Always use `@heroicons/react` (24/outline) for all icons.
-- **Import Pattern**:
-  ```tsx
-  import { BriefcaseIcon, CodeBracketIcon } from "@heroicons/react/24/outline"
-  ```
-- **Forbidden**: Do NOT use inline SVGs, emojis, or any other icon library (such as `lucide-react`) for general UI icons, unless preserving pre-existing SVG brand logos (e.g., GitHub/LinkedIn brand icons).
+- Use `@heroicons/react/24/outline` only. No other icon libraries, inline SVGs or emojis, except the GitHub/LinkedIn brand logos.
 
 ---
 
-## 3. Layout & Spacing Standards
+## 3. Design System ("Like Crazy" dream theme)
 
-### Page Container
-All page components (`src/app/*/page.tsx`) must use these consistent container constraints:
-- **Max width**: `max-w-6xl` (never use `max-w-3xl` or smaller)
-- **Padding**: `p-8` (always 8 units minimum)
-- **Container class**: `"mx-auto max-w-6xl p-8"`
+Single dark theme: no light mode, no theme toggle. Every page sits on the global `DreamBackground` (sky, stars, grain, rendered in `layout.tsx`). Only the home page adds the hands + moon layer (`.dream-layer` + `ThermalHands`).
 
-### Header Section (Page Title)
-Every main page must adhere to this unified header pattern:
-```tsx
-<div className="mb-8 border-b border-border pb-8">
-  <h1 className="text-4xl font-semibold text-foreground">Page Title</h1>
-  <p className="mt-2 text-base text-muted-foreground">Subtitle or description text</p>
-</div>
-```
-- **Heading size**: `text-4xl font-semibold`
-- **Subtitle size**: `text-base text-muted-foreground`
-- **Margin below header**: `mb-8`
-- **Padding below border**: `pb-8`
-- **Gap between heading & subtitle**: `mt-2`
+**Shared layout components** (`src/components/layout/`):
+- `PageShell`: page container (`max-w-6xl`, responsive padding). Wrap every page's content in it.
+- `PageHeader`: `eyebrow` ("Vol. 0X / Name"), `title` (h1), optional `subtitle` and `children` (buttons), then the heat bar.
+- `BackLink`: "Back to ..." link for detail pages.
+- `Navbar` and `Footer`: rendered once in `layout.tsx`.
+- `Logo`: the single swappable brand slot. Replace only this component when the real logo is ready. Favicon/app icons (`src/app/icon0.svg`, `apple-icon.png`, `public/web-app-manifest-*.png`) still use the old logo.
 
-### Cards & Component Spacing
-- **Card padding**: `p-6` or `p-8` minimum.
-- **CardHeader padding-bottom**: `pb-4` minimum.
-- **Grid gaps**: `gap-6` or `gap-8` minimum (never use `gap-3` or `gap-4`).
-- **Section margins**: `mb-8` between content sections.
+**Type classes** (`globals.css`): `ds-h1` (page title), `ds-h2` (section title, no dots), `ds-name` (hero), `ds-eyebrow` (small caps label), `ds-heatbar` (gradient divider).
+
+**Cards**: use the shadcn `Card`; glass blur is applied globally via `[data-slot="card"]`. Padding `p-6 md:p-8`, grid gaps `gap-6` or more, sections separated by `mb-16 md:mb-20`.
+
+**Tokens**: use semantic tokens only (`bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `text-text-secondary`, `border-border`, `bg-primary` orange accent, `--heat-1..5`). No hardcoded hex in components.
 
 ---
 
-## 4. Typography Hierarchy
+## 4. Typography
 
-- **Page Titles**: `text-4xl font-semibold text-foreground`
-- **Section Headings**: `text-sm font-semibold uppercase tracking-wider text-muted-foreground`
-- **Card Titles**: `text-lg font-semibold text-foreground` or `text-base font-semibold`
-- **Body Text**: `text-base` minimum (`text-foreground` or `text-text-secondary`)
-- **Secondary Text**: `text-sm` or `text-base`
-- **Helper / Metadata**: `text-xs` (strictly reserved for dates, badges, or small tags; never for main body text)
-
----
-
-## 5. Design Tokens & Styling System
-
-- **Tailwind CSS v4**: Built with `@import "tailwindcss";` in `src/app/globals.css`.
-- **CSS Color Tokens**: Always use predefined semantic CSS variables instead of hardcoded hex values:
-  - Backgrounds: `bg-background`, `bg-card`, `bg-muted`, `bg-sidebar`
-  - Text: `text-foreground`, `text-muted-foreground`, `text-text-secondary`
-  - Borders: `border-border`, `border-sidebar-border`
-  - Accents/States: `bg-primary`, `bg-secondary`, `bg-accent`, `bg-success`
-- **Dark Mode**: Dark theme is active by default via the `dark` class on the `<html>` element.
+- Body: Geist (`font-sans`), `text-base` minimum. `text-xs` only for dates/badges.
+- Display: Jost thin uppercase (`ds-h1`/`ds-h2`/`ds-name`). Labels: Syncopate (`ds-eyebrow`).
+- Card titles: `text-lg font-semibold text-foreground`.
 
 ---
 

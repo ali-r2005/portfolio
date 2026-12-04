@@ -9,7 +9,8 @@ import { projects } from "@/data/projects"
 import { experience } from "@/data/experience"
 import { skills } from "@/data/skills"
 import { ContactForm } from "@/components/contact-form"
-import { DreamBackground } from "@/components/dream/dream-background"
+import { ThermalHands } from "@/components/dream/thermal-hands"
+import { PageShell } from "@/components/layout/page-shell"
 import { HeroPoster } from "@/components/dream/hero-poster"
 import { getSortedPostsData } from "@/lib/posts"
 import {
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
   },
 }
 
-const sectionLabelClass = "dream-section-title mb-8"
+const sectionLabelClass = "ds-h2 mb-8"
 
 export default function HomePage() {
   const jsonLdData = {
@@ -75,14 +76,16 @@ export default function HomePage() {
   const latestPosts = getSortedPostsData().slice(0, 3)
 
   return (
-    <div className="dream-home relative w-full">
+    <div className="relative w-full">
       <JsonLd data={jsonLdData} />
-      <DreamBackground />
+      <div className="dream-layer" aria-hidden="true">
+        <ThermalHands />
+      </div>
       <HeroPoster />
 
-      <div className="relative z-10 mx-auto max-w-6xl p-8">
+      <PageShell className="relative z-10">
         {/* About Me Section */}
-        <div className="mb-8 border-b border-border pb-8">
+        <section className="mb-16 md:mb-20">
           <h2 className={sectionLabelClass}>
             About Me
           </h2>
@@ -95,10 +98,10 @@ export default function HomePage() {
               ))}
             </div>
           </Card>
-        </div>
+        </section>
 
         {/* Projects */}
-        <div className="mb-8 border-b border-border pb-8">
+        <section className="mb-16 md:mb-20">
           <h2 className={sectionLabelClass}>
             Projects
           </h2>
@@ -134,10 +137,10 @@ export default function HomePage() {
               </Card>
             ))}
           </div>
-        </div>
+        </section>
 
         {/* Tech Stack */}
-        <div className="mb-8 border-b border-border pb-8">
+        <section className="mb-16 md:mb-20">
           <h2 className={sectionLabelClass}>
             Tech Stack
           </h2>
@@ -159,10 +162,10 @@ export default function HomePage() {
               </Card>
             ))}
           </div>
-        </div>
+        </section>
 
         {/* Experience */}
-        <div className="mb-8 border-b border-border pb-8">
+        <section className="mb-16 md:mb-20">
           <h2 className={sectionLabelClass}>
             Experience
           </h2>
@@ -186,10 +189,10 @@ export default function HomePage() {
               </div>
             ))}
           </div>
-        </div>
+        </section>
 
         {/* Latest Writing */}
-        <div className="mb-8 border-b border-border pb-8">
+        <section className="mb-16 md:mb-20">
           <h2 className={sectionLabelClass}>
             Latest Writing
           </h2>
@@ -216,10 +219,10 @@ export default function HomePage() {
               Read all articles →
             </Link>
           </div>
-        </div>
+        </section>
 
         {/* Contact */}
-        <div id="contact" className="mb-8 scroll-mt-24">
+        <section id="contact" className="scroll-mt-24">
           <h2 className={sectionLabelClass}>
             Contact
           </h2>
@@ -263,8 +266,8 @@ export default function HomePage() {
               </CardContent>
             </Card>
           </div>
-        </div>
-      </div>
+        </section>
+      </PageShell>
     </div>
   )
 }

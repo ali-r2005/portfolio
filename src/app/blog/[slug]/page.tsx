@@ -1,4 +1,3 @@
-import Link from "next/link"
 import Image from "next/image"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
@@ -8,6 +7,9 @@ import { Markdown } from "@/components/markdown"
 import { BASE_URL } from "@/lib/constants"
 
 import { JsonLd } from "@/components/json-ld"
+import { PageShell } from "@/components/layout/page-shell"
+import { PageHeader } from "@/components/layout/page-header"
+import { BackLink } from "@/components/layout/back-link"
 
 export function generateStaticParams() {
   return getAllPostSlugs().map((slug) => ({ slug }))
@@ -99,31 +101,14 @@ export default async function BlogPostPage({
   }
 
   return (
-    <div className="mx-auto max-w-6xl p-4 sm:p-6 md:p-8">
+    <PageShell>
       <JsonLd data={jsonLdData} />
-      <Link
-        href="/blog"
-        className="mb-6 flex items-center gap-2 text-base text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M19 12H5M12 19l-7-7 7-7" />
-        </svg>
-        Back to blog
-      </Link>
+      <BackLink href="/blog">Back to blog</BackLink>
 
-      <div className="relative mb-8 h-48 sm:h-64 md:h-80 w-full overflow-hidden rounded-lg">
-        <Image
-          src={post.coverImage}
-          alt={post.title}
-          fill
-          className="object-cover"
-          priority
-        />
-      </div>
+      <PageHeader eyebrow={post.date} title={post.title} />
 
-      <div className="mb-8 border-b border-border pb-8">
-        <h1 className="text-3xl font-semibold text-foreground md:text-4xl">{post.title}</h1>
-        <p className="mt-2 text-base text-muted-foreground">{post.date}</p>
+      <div className="relative mb-10 h-48 w-full overflow-hidden rounded-xl ring-1 ring-white/10 sm:h-64 md:h-80">
+        <Image src={post.coverImage} alt={post.title} fill className="object-cover" priority />
       </div>
 
       <Card className="border-border bg-card p-4 sm:p-6 md:p-8">
@@ -131,6 +116,6 @@ export default async function BlogPostPage({
           <Markdown content={post.content} />
         </div>
       </Card>
-    </div>
+    </PageShell>
   )
 }

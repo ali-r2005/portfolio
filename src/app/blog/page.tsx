@@ -6,6 +6,8 @@ import { getSortedPostsData } from "@/lib/posts"
 import { BASE_URL } from "@/lib/constants"
 
 import { JsonLd } from "@/components/json-ld"
+import { PageShell } from "@/components/layout/page-shell"
+import { PageHeader } from "@/components/layout/page-header"
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -40,12 +42,9 @@ export default function BlogPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl p-4 sm:p-6 md:p-8">
+    <PageShell>
       <JsonLd data={jsonLdData} />
-      <div className="mb-8 border-b border-border pb-8">
-        <h1 className="text-3xl font-semibold text-foreground md:text-4xl">Blog</h1>
-        <p className="mt-2 text-base text-muted-foreground">Articles and thoughts</p>
-      </div>
+      <PageHeader eyebrow="Vol. 04 / Writing" title="Blog" subtitle="Articles and thoughts on building software that keeps running." />
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
         {posts.map((post) => (
@@ -72,6 +71,6 @@ export default function BlogPage() {
           </Link>
         ))}
       </div>
-    </div>
+    </PageShell>
   )
 }

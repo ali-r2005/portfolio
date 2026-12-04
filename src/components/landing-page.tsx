@@ -3,6 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
+import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -312,33 +313,26 @@ Status: Viewed by Client (Instant Tracking)`,
 
   return (
     <div className="space-y-12">
-      {/* UNIFIED HEADER PATTERN (Consistent with all pages in portfolio) */}
-      <div className="border-b border-border pb-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-3xl font-semibold text-foreground md:text-4xl">
-              Services & Automation
-            </h1>
-            <p className="mt-2 text-base text-muted-foreground">
-              Full-Stack Next.js development & business workflow automation
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <a
-              href="#contact"
-              className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
-            >
-              Book a Call
-            </a>
-            <a
-              href="#case-studies"
-              className="inline-flex h-9 items-center justify-center rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
-            >
-              Case Studies
-            </a>
-          </div>
+      <PageHeader
+        eyebrow="Vol. 03 / Services"
+        title="Services & Automation"
+        subtitle="Full-Stack Next.js development & business workflow automation"
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          <a
+            href="#contact"
+            className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Book a Call
+          </a>
+          <a
+            href="#case-studies"
+            className="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:bg-white/10"
+          >
+            Case Studies
+          </a>
         </div>
-      </div>
+      </PageHeader>
 
       {/* SECTION 1: HERO CARD */}
       <section>
@@ -346,7 +340,7 @@ Status: Viewed by Client (Instant Tracking)`,
           <div className="space-y-6">
 
             {/* Main Headline */}
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground leading-snug">
+            <h2 className="text-xl font-semibold text-foreground sm:text-2xl leading-snug">
               I Build Fast Next.js Websites & <span className="text-primary">Automate Your Business Operations.</span>
             </h2>
 
@@ -392,15 +386,14 @@ Status: Viewed by Client (Instant Tracking)`,
 
       {/* SECTION 2: THE PROBLEM & SOLUTION */}
       <section>
-        <div className="mb-6 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          <span className="h-4 w-4 rounded-full bg-primary" />
+        <h2 className="ds-h2 mb-8">
           Problem & Solution
-        </div>
+        </h2>
 
         <div className="mb-6">
-          <h2 className="text-xl sm:text-2xl font-semibold text-foreground">
+          <h3 className="text-xl font-semibold text-foreground sm:text-2xl">
             Most websites are disconnected from how the business actually runs.
-          </h2>
+          </h3>
           <p className="mt-2 text-base text-text-secondary max-w-3xl">
             Having a fast website isn&apos;t enough if your team is still manually copying leads, writing slow proposals, and wrestling with disconnected tools.
           </p>
@@ -437,13 +430,12 @@ Status: Viewed by Client (Instant Tracking)`,
 
       {/* SECTION 3: FEATURED CASE STUDIES */}
       <section id="case-studies" className="scroll-mt-20">
-        <div className="mb-6 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          <span className="h-4 w-4 rounded-full bg-primary" />
+        <h2 className="ds-h2 mb-8">
           Featured Case Studies
-        </div>
+        </h2>
 
         <div className="mb-6">
-          <h2 className="text-xl sm:text-2xl font-semibold text-foreground">Real business systems engineered for performance</h2>
+          <h3 className="text-xl font-semibold text-foreground sm:text-2xl">Real business systems engineered for performance</h3>
           <p className="mt-2 text-base text-text-secondary">
             End-to-end architectures replacing fragmented tools with automated operations.
           </p>
@@ -559,13 +551,12 @@ Status: Viewed by Client (Instant Tracking)`,
 
       {/* SECTION 4: INTERACTIVE SYSTEM ARCHITECTURE */}
       <section>
-        <div className="mb-6 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          <span className="h-4 w-4 rounded-full bg-primary" />
+        <h2 className="ds-h2 mb-8">
           System Architecture
-        </div>
+        </h2>
 
         <div className="mb-6">
-          <h2 className="text-xl sm:text-2xl font-semibold text-foreground">How The Business System Connects</h2>
+          <h3 className="text-xl font-semibold text-foreground sm:text-2xl">How The Business System Connects</h3>
           <p className="mt-2 text-base text-text-secondary">
             Here is how a modern frontend connects seamlessly with backend automations and ERP systems.
           </p>
@@ -647,13 +638,12 @@ Status: Viewed by Client (Instant Tracking)`,
 
       {/* SECTION 5: SERVICES & SOLUTIONS */}
       <section>
-        <div className="mb-6 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          <span className="h-4 w-4 rounded-full bg-primary" />
+        <h2 className="ds-h2 mb-8">
           Services & Capabilities
-        </div>
+        </h2>
 
         <div className="mb-6">
-          <h2 className="text-xl sm:text-2xl font-semibold text-foreground">Tailored Engineering & Automation Services</h2>
+          <h3 className="text-xl font-semibold text-foreground sm:text-2xl">Tailored Engineering & Automation Services</h3>
           <p className="mt-2 text-base text-text-secondary">
             Grow your traffic and streamline your operations with custom full-stack solutions.
           </p>
@@ -685,15 +675,14 @@ Status: Viewed by Client (Instant Tracking)`,
 
       {/* SECTION 6: WHY WORK WITH ME */}
       <section>
-        <div className="mb-6 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          <span className="h-4 w-4 rounded-full bg-primary" />
+        <h2 className="ds-h2 mb-8">
           Why Work With Me
-        </div>
+        </h2>
 
         <div className="mb-6">
-          <h2 className="text-xl sm:text-2xl font-semibold text-foreground">
+          <h3 className="text-xl font-semibold text-foreground sm:text-2xl">
             Full-Stack Technical Depth + Business Outcome Focus
-          </h2>
+          </h3>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
@@ -716,16 +705,15 @@ Status: Viewed by Client (Instant Tracking)`,
 
       {/* SECTION 7: CALL TO ACTION / CONTACT FORM */}
       <section id="contact" className="scroll-mt-20">
-        <div className="mb-6 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          <span className="h-4 w-4 rounded-full bg-primary" />
+        <h2 className="ds-h2 mb-8">
           Let&apos;s Build Together
-        </div>
+        </h2>
 
         <Card className="border-border bg-card p-6 md:p-8">
           <div className="max-w-3xl mb-8">
-            <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold text-foreground">
+            <h3 className="text-xl font-semibold text-foreground sm:text-2xl">
               Ready to Automate Your Business & Upgrade Your Web Platform?
-            </h2>
+            </h3>
             <p className="mt-2 text-base text-text-secondary leading-relaxed">
               Whether you need a high-performance Next.js application, an n8n automation engine, or a connected CRM/ERP pipeline, let&apos;s build it.
             </p>

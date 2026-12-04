@@ -6,6 +6,8 @@ import { projects } from "@/data/projects"
 import { BASE_URL } from "@/lib/constants"
 
 import { JsonLd } from "@/components/json-ld"
+import { PageShell } from "@/components/layout/page-shell"
+import { PageHeader } from "@/components/layout/page-header"
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -45,12 +47,13 @@ export default function ProjectsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl p-4 sm:p-6 md:p-8">
+    <PageShell>
       <JsonLd data={jsonLdData} />
-      <div className="mb-8 border-b border-border pb-8">
-        <h1 className="text-3xl font-semibold text-foreground md:text-4xl">Projects</h1>
-        <p className="mt-2 text-base text-muted-foreground">Things I&apos;ve built</p>
-      </div>
+      <PageHeader
+        eyebrow="Vol. 02 / Work"
+        title="Projects"
+        subtitle="Things I've built, from proposal generators to automation workflows."
+      />
 
       <div className="grid gap-6">
         {projects.map((project) => (
@@ -122,6 +125,6 @@ export default function ProjectsPage() {
           </Card>
         ))}
       </div>
-    </div>
+    </PageShell>
   )
 }

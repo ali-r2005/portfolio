@@ -40,7 +40,7 @@ export function HeroPoster() {
         </div>
 
         {/* Name */}
-        <h1 className="dream-name dream-in" style={{ ["--d" as string]: "0.3s" }}>
+        <h1 className="ds-name dream-in" style={{ ["--d" as string]: "0.3s" }}>
           Ali Rami
         </h1>
 
@@ -51,7 +51,7 @@ export function HeroPoster() {
           Full-Stack &amp; Business Automation
         </p>
 
-        <div className="dream-heatbar dream-in mt-8" style={{ ["--d" as string]: "0.9s" }} />
+        <div className="ds-heatbar dream-in mt-8 !h-3.5" style={{ ["--d" as string]: "0.9s" }} />
 
         {/* Bottom small print */}
         <div

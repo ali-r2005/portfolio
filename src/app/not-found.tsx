@@ -1,27 +1,18 @@
 import Link from "next/link"
-import { FaceFrownIcon } from "@heroicons/react/24/outline"
 import { Button } from "@/components/ui/button"
+import { PageShell } from "@/components/layout/page-shell"
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-full flex-col items-center justify-center gap-6 px-4 py-24 text-center">
-      <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-border bg-card">
-        <FaceFrownIcon className="h-10 w-10 text-primary" />
-      </div>
-
-      <div className="space-y-2">
-        <h1 className="text-7xl font-bold text-foreground">
-          404
-        </h1>
-        <p className="text-xl font-semibold text-foreground">
-          This page took a wrong turn.
-        </p>
-        <p className="text-base text-muted-foreground">
-          Looks like you&apos;ve wandered into the void. The page you&apos;re looking for doesn&apos;t exist.
-        </p>
-      </div>
-
-      <div className="flex items-center gap-4">
+    <PageShell className="flex min-h-[70vh] flex-col items-start justify-center">
+      <p className="ds-eyebrow">Vol. 00 / Lost in the dream</p>
+      <h1 className="ds-name mt-4">404</h1>
+      <div className="ds-heatbar mt-8 w-full max-w-md" />
+      <p className="mt-8 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
+        This page took a wrong turn. You&apos;ve wandered somewhere that doesn&apos;t exist, but it&apos;s easy to find your
+        way back.
+      </p>
+      <div className="mt-8 flex flex-wrap items-center gap-4">
         <Link href="/">
           <Button variant="default" size="lg">
             Return Home
@@ -33,6 +24,6 @@ export default function NotFound() {
           </Button>
         </Link>
       </div>
-    </div>
+    </PageShell>
   )
 }

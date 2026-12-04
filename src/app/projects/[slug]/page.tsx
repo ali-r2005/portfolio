@@ -1,4 +1,3 @@
-import Link from "next/link"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Badge } from "@/components/ui/badge"
@@ -8,6 +7,9 @@ import { projects } from "@/data/projects"
 import { BASE_URL } from "@/lib/constants"
 
 import { JsonLd } from "@/components/json-ld"
+import { PageShell } from "@/components/layout/page-shell"
+import { PageHeader } from "@/components/layout/page-header"
+import { BackLink } from "@/components/layout/back-link"
 
 export function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }))
@@ -74,31 +76,19 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   }
 
   return (
-    <div className="mx-auto max-w-6xl p-4 sm:p-6 md:p-8">
+    <PageShell>
       <JsonLd data={jsonLdData} />
-      <Link
-        href="/projects"
-        className="mb-6 flex items-center gap-2 text-base text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M19 12H5M12 19l-7-7 7-7" />
-        </svg>
-        Back to projects
-      </Link>
+      <BackLink href="/projects">Back to projects</BackLink>
 
-      <ProjectImageGallery images={project.images} alt={project.title} />
-
-      <div className="mb-8 border-b border-border pb-8">
-        <h1 className="text-3xl font-semibold text-foreground md:text-4xl">{project.title}</h1>
-        <p className="mt-2 text-base text-text-secondary">{project.description}</p>
-        <div className="mt-4 flex flex-wrap gap-2">
+      <PageHeader eyebrow="Vol. 02 / Project" title={project.title} subtitle={project.description}>
+        <div className="flex flex-wrap gap-2">
           {project.tech.map((t) => (
             <Badge key={t} variant="secondary" className="bg-sidebar text-sm text-muted-foreground">
               {t}
             </Badge>
           ))}
         </div>
-        <div className="mt-4 flex gap-4">
+        <div className="mt-4 flex flex-wrap gap-5">
           {project.github && (
             <a
               href={project.github}
@@ -128,18 +118,22 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             </a>
           )}
         </div>
+      </PageHeader>
+
+      <div className="mb-10">
+        <ProjectImageGallery images={project.images} alt={project.title} />
       </div>
 
       {project.overview && (
-        <Card className="mb-6 border-border bg-card p-4 sm:p-6">
-          <h2 className="mb-3 text-base font-semibold uppercase tracking-wider text-muted-foreground">Overview</h2>
+        <Card className="mb-6 border-border bg-card p-6 md:p-8">
+          <h2 className="ds-eyebrow mb-4">Overview</h2>
           <p className="text-base leading-relaxed text-text-secondary">{project.overview}</p>
         </Card>
       )}
 
       {project.features && (
-        <Card className="mb-6 border-border bg-card p-4 sm:p-6">
-          <h2 className="mb-3 text-base font-semibold uppercase tracking-wider text-muted-foreground">Key Features</h2>
+        <Card className="mb-6 border-border bg-card p-6 md:p-8">
+          <h2 className="ds-eyebrow mb-4">Key Features</h2>
           <ul className="space-y-2">
             {project.features.map((f) => (
               <li key={f} className="flex items-start gap-2 text-base text-text-secondary">
@@ -152,11 +146,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       )}
 
       {project.architecture && (
-        <Card className="border-border bg-card p-4 sm:p-6">
-          <h2 className="mb-3 text-base font-semibold uppercase tracking-wider text-muted-foreground">Architecture</h2>
+        <Card className="border-border bg-card p-6 md:p-8">
+          <h2 className="ds-eyebrow mb-4">Architecture</h2>
           <p className="text-base leading-relaxed text-text-secondary">{project.architecture}</p>
         </Card>
       )}
-    </div>
+    </PageShell>
   )
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { LandingPage } from "@/components/landing-page"
 import { BASE_URL } from "@/lib/constants"
 import { JsonLd } from "@/components/json-ld"
+import { PageShell } from "@/components/layout/page-shell"
 
 export const metadata: Metadata = {
   title: "Full-Stack Next.js Developer & Business Automation Specialist | Ali",
@@ -33,9 +34,9 @@ export default function ServicesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl p-4 sm:p-6 md:p-8">
+    <PageShell>
       <JsonLd data={jsonLdData} />
       <LandingPage />
-    </div>
+    </PageShell>
   )
 }

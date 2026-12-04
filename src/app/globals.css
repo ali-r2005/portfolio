@@ -56,92 +56,72 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* ==================================================================
+   DESIGN SYSTEM: one night-sky theme for the whole site.
+   There is no light mode: the site is a dream, and dreams happen at night.
+   Everything below reads from these tokens, so change a colour here and it
+   changes everywhere.
+================================================================== */
 :root {
-  --background: #f2f3f5;
-  --foreground: #060607;
-  --card: #ffffff;
-  --card-foreground: #060607;
-  --popover: #ffffff;
-  --popover-foreground: #060607;
-  --primary: #944144;
-  --primary-foreground: #1a1a1a;
-  --secondary: #ebedef;
-  --secondary-foreground: #4e5058;
-  --muted: #e3e5e8;
-  --muted-foreground: #8e9297;
-  --accent: #944144;
-  --accent-foreground: #ffffff;
-  --destructive: #da373c;
-  --destructive-foreground: #ffffff;
-  --success: #23a55a;
-  --success-foreground: #ffffff;
-  --warning: #944144;
-  --warning-foreground: #ffffff;
-  --channel: #4f5660;
-  --channel-hover: #060607;
-  --bg-hover: #e3e5e8;
-  --bg-active: #d4d7dc;
-  --border: #d4d7dc;
-  --input: #ebedef;
-  --ring: #944144;
-  --radius: 0.5rem;
-  --chart-1: #944144;
-  --chart-2: #23a55a;
-  --chart-3: #944144;
-  --chart-4: #da373c;
-  --chart-5: #8e9297;
-  --sidebar: #f2f3f5;
-  --sidebar-foreground: #4f5660;
-  --sidebar-primary: #944144;
-  --sidebar-primary-foreground: #1a1a1a;
-  --sidebar-accent: #e3e5e8;
-  --sidebar-accent-foreground: #060607;
-  --sidebar-border: #d4d7dc;
-  --sidebar-ring: #944144;
-  --text-secondary: #4e5058;
-}
+  /* Surfaces */
+  --background: #05030f;
+  --foreground: #f4f0ff;
+  --card: rgb(12 7 32 / 0.55); /* frosted glass */
+  --card-foreground: #f4f0ff;
+  --popover: #140b33;
+  --popover-foreground: #f4f0ff;
+  --sidebar: rgb(8 4 22 / 0.5); /* inner panels sitting on cards */
+  --sidebar-foreground: rgb(255 255 255 / 0.82);
 
-.dark {
-  --background: #313338;
-  --foreground: #dbdee1;
-  --card: #2b2d31;
-  --card-foreground: #dbdee1;
-  --popover: #2b2d31;
-  --popover-foreground: #dbdee1;
-  --primary: #944144;
-  --primary-foreground: #1a1a1a;
-  --secondary: #2b2d31;
-  --secondary-foreground: #dbdee1;
-  --muted: #3f4147;
-  --muted-foreground: #949ba4;
-  --accent: #944144;
-  --accent-foreground: #ffffff;
-  --destructive: #da373c;
-  --border: #3f4147;
-  --input: #1e1f22;
-  --ring: #944144;
-  --chart-1: #944144;
-  --chart-2: #23a55a;
-  --chart-3: #944144;
-  --chart-4: #da373c;
-  --chart-5: #949ba4;
-  --sidebar: #1e1f22;
-  --sidebar-foreground: #949ba4;
-  --sidebar-primary: #944144;
-  --sidebar-primary-foreground: #1a1a1a;
-  --sidebar-accent: #3f4147;
-  --sidebar-accent-foreground: #dbdee1;
-  --sidebar-border: #3f4147;
-  --sidebar-ring: #944144;
-  --success: #23a55a;
-  --success-foreground: #ffffff;
-  --warning: #944144;
-  --warning-foreground: #ffffff;
-  --channel: #8e9297;
-  --channel-hover: #dbdee1;
-  --bg-hover: #3f4147;
-  --bg-active: #4e5058;
-  --text-secondary: #b5bac1;
+  /* Brand: warm thermal orange, used for links, buttons, focus */
+  --primary: #ff8a3d;
+  --primary-foreground: #1a0a00;
+  --accent: #ff8a3d;
+  --accent-foreground: #1a0a00;
+  --ring: #ff8a3d;
+
+  /* Neutrals */
+  --secondary: rgb(255 255 255 / 0.08);
+  --secondary-foreground: #f4f0ff;
+  --muted: rgb(255 255 255 / 0.08);
+  --muted-foreground: rgb(255 255 255 / 0.78);
+  --text-secondary: rgb(255 255 255 / 0.82);
+  --border: rgb(255 255 255 / 0.14);
+  --input: rgb(255 255 255 / 0.06);
+  --bg-hover: rgb(255 255 255 / 0.08);
+  --bg-active: rgb(255 255 255 / 0.14);
+  --channel: rgb(255 255 255 / 0.7);
+  --channel-hover: #ffffff;
+
+  /* Status */
+  --destructive: #ff5d7a;
+  --destructive-foreground: #ffffff;
+  --success: #3ddc97;
+  --success-foreground: #04170e;
+  --warning: #ffb020;
+  --warning-foreground: #1a0f00;
+
+  /* Heat gradient (indigo to yellow) for accents and bars */
+  --heat-1: #2a1bff;
+  --heat-2: #a01cff;
+  --heat-3: #ff2a2a;
+  --heat-4: #ff9a1f;
+  --heat-5: #f6ff1f;
+
+  --chart-1: #ff8a3d;
+  --chart-2: #3ddc97;
+  --chart-3: #a01cff;
+  --chart-4: #ff5d7a;
+  --chart-5: #2a1bff;
+
+  --sidebar-primary: #ff8a3d;
+  --sidebar-primary-foreground: #1a0a00;
+  --sidebar-accent: rgb(255 255 255 / 0.08);
+  --sidebar-accent-foreground: #f4f0ff;
+  --sidebar-border: rgb(255 255 255 / 0.14);
+  --sidebar-ring: #ff8a3d;
+
+  --radius: 0.75rem;
 }
 
 @layer base {
@@ -152,6 +132,7 @@
     @apply bg-background text-foreground;
   }
   html {
+    color-scheme: dark;
     @apply font-sans;
   }
 }
@@ -168,4 +149,96 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: color-mix(in srgb, var(--foreground) 32%, transparent);
+}
+
+/* ---------- Navigation ---------- */
+
+.ds-wordmark {
+  font-family: var(--font-thin), system-ui, sans-serif;
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  font-size: 1.05rem;
+  color: #fff;
+  text-shadow: 0 0 24px rgb(255 120 80 / 0.35);
+}
+
+.ds-nav-link {
+  font-family: var(--font-wide), system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.65rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 999px;
+  color: rgb(255 255 255 / 0.72);
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.ds-nav-link:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.ds-nav-link-active {
+  color: #fff;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 -2px 0 var(--primary);
+}
+
+/* ---------- Type scale ---------- */
+
+.ds-h1,
+.ds-h2,
+.ds-name {
+  font-family: var(--font-thin), system-ui, sans-serif;
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  line-height: 1.05;
+  color: #fff;
+  text-shadow: 0 2px 28px rgb(0 0 0 / 0.5), 0 0 40px rgb(190 80 255 / 0.3);
+}
+
+.ds-h1 {
+  font-size: clamp(2.5rem, 7vw, 4.75rem);
+}
+
+.ds-h2 {
+  font-size: clamp(1.75rem, 4.5vw, 3rem);
+}
+
+.ds-name {
+  font-size: clamp(3.2rem, 12.5vw, 10rem);
+}
+
+.ds-eyebrow {
+  font-family: var(--font-wide), system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 0.7rem;
+  color: rgb(255 255 255 / 0.78);
+}
+
+/* ---------- Surfaces ---------- */
+
+[data-slot="card"] {
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.ds-heatbar {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--heat-1), var(--heat-2), var(--heat-3), var(--heat-4), var(--heat-5));
+}
+
+.text-muted-foreground {
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.45);
+}
+
+::selection {
+  background: var(--primary);
+  color: var(--primary-foreground);
 }

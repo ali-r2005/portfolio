@@ -3,10 +3,11 @@
 import { useEffect } from "react"
 import "./dream.css"
 import { DreamStars } from "./dream-stars"
-import { ThermalHands } from "./thermal-hands"
 
 /**
- * Fixed, full-screen dream. A scroll controller writes `--depth` (0 → 1) on
+ * The night sky behind every page: gradient sky, drifting colour, stars,
+ * vignette and film grain. The home page adds its hands and moon on top.
+ * A scroll controller writes `--depth` (0 → 1) on
  * the root element, eased so the background lags slightly behind the page, and
  * all layers react to it in pure CSS.
  */
@@ -66,8 +67,6 @@ export function DreamBackground() {
         <div className="dream-blob dream-blob-b" />
 
         <DreamStars />
-        <ThermalHands />
-
 
         <div className="dream-vignette" />
       </div>
