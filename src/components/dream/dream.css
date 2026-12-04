@@ -124,7 +124,7 @@
 .dream-poster {
   position: relative;
   width: 100%;
-  max-width: 64rem;
+  max-width: none;
   text-shadow: 0 2px 24px rgb(0 0 0 / 0.55);
   padding: clamp(1.5rem, 4vw, 3.5rem);
 }

@@ -28,7 +28,7 @@ const links = [
  */
 export function HeroPoster() {
   return (
-    <section className="relative z-10 flex min-h-screen items-center justify-center px-4 py-24 sm:px-8">
+    <section className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl items-center justify-center px-4 py-24 sm:px-6 md:px-8">
       <div data-slot="card" className="dream-poster dream-in rounded-xl bg-card text-card-foreground ring-1 ring-foreground/10">
         {/* Top small print */}
         <div className="dream-wide mb-8 flex items-center justify-between text-[0.65rem] text-white/70 sm:text-xs">
