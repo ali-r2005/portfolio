@@ -60,7 +60,7 @@ Single dark theme: no light mode, no theme toggle. Every page sits on the global
 
 ## 4. Typography
 
-- Body: Geist (`font-sans`), `text-base` minimum. `text-xs` only for dates/badges.
+- Body: Jost at weight 500 (`font-sans`), `text-base` minimum. `text-xs` only for dates/badges.
 - Display: Jost thin uppercase (`ds-h1`/`ds-h2`/`ds-name`). Labels: Syncopate (`ds-eyebrow`).
 - Card titles: `text-lg font-semibold text-foreground`.
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Geist, Jost, Syncopate } from "next/font/google"
+import { Jost, Syncopate } from "next/font/google"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { Navbar } from "@/components/layout/navbar"
 import { Footer } from "@/components/layout/footer"
@@ -7,16 +7,10 @@ import { DreamBackground } from "@/components/dream/dream-background"
 import "./globals.css"
 import { GoogleAnalytics } from '@next/third-parties/google';
 
-const geistSans = Geist({
-  variable: "--font-sans",
-  subsets: ["latin"],
-})
-
 // Dreamscape display fonts: thin elegant caps and a wide, clean sans.
 const jost = Jost({
   variable: "--font-thin",
   subsets: ["latin"],
-  weight: ["200", "300", "400"],
 })
 
 const syncopate = Syncopate({
@@ -70,7 +64,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${jost.variable} ${syncopate.variable} dark min-h-full antialiased`}
+      className={`${jost.variable} ${syncopate.variable} dark min-h-full antialiased`}
     >
       <body className="min-h-screen flex flex-col bg-background text-foreground">
         <TooltipProvider>
