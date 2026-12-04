@@ -15,7 +15,7 @@ This repository is a Next.js developer portfolio for Ali Rami with a top navbar 
 ### Current Site Structure
 
 Routes (`src/app/`):
-- `/` — Home (single scrolling portfolio page): banner, profile, About Me, What I Do, Projects, Tech Stack, Experience, Latest Writing, Contact (form with anchor `#contact`, using `src/components/contact-form.tsx`). Built in `src/app/page.tsx`. Keep the tone neutral and showcase-oriented: no sales or freelancing pitch on the home page.
+- `/` — Home (single scrolling portfolio page): banner, profile, About Me, Projects, Tech Stack, Experience, Latest Writing, Contact (form with anchor `#contact`, using `src/components/contact-form.tsx`). Built in `src/app/page.tsx`. Keep the tone neutral and showcase-oriented: no sales or freelancing pitch on the home page.
 - `/projects` and `/projects/[slug]` — project list and detail pages.
 - `/services` — separate freelance landing page (case studies, services, its own contact form via `src/components/landing-page.tsx`). It stays in the navbar but is intentionally independent from the portfolio pages. Put all sales and freelancing copy here, not on the home page.
 - `/blog` and `/blog/[slug]` — posts read from Markdown files in `posts/` via `src/lib/posts.ts`.

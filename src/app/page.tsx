@@ -11,7 +11,6 @@ import { skills } from "@/data/skills"
 import { ContactForm } from "@/components/contact-form"
 import { DreamBackground } from "@/components/dream/dream-background"
 import { HeroPoster } from "@/components/dream/hero-poster"
-import { AlbumCard, type Album } from "@/components/dream/album-card"
 import { getSortedPostsData } from "@/lib/posts"
 import {
   ArrowRightIcon,
@@ -73,48 +72,6 @@ export default function HomePage() {
     "Over the past few years I've worked across the full stack, but recently I've been deeply focused on the JavaScript and TypeScript ecosystem, building modern web applications, automation platforms, and developer tools. Whether it's designing an API, architecting a system, or refining a user experience, I enjoy building software that solves real world problems and continuously learning better ways to do it."
   ]
 
-  const focusAreas: Album[] = [
-    {
-      title: "Full-Stack Web Development",
-      cover: "Front to Back",
-      art: "layers",
-      description:
-        "I build web applications with Next.js, React and TypeScript, from the database and API to the interface.",
-      tracks: [
-        { name: "Next.js", length: "3:41" },
-        { name: "React", length: "2:58" },
-        { name: "TypeScript", length: "4:12" },
-        { name: "Databases & APIs", length: "3:27" },
-      ],
-    },
-    {
-      title: "Business Automation",
-      cover: "While You Sleep",
-      art: "loops",
-      description:
-        "I automate repetitive business processes with n8n workflows and internal tools, such as lead handling and proposal generation.",
-      tracks: [
-        { name: "n8n Workflows", length: "3:09" },
-        { name: "Lead Handling", length: "2:44" },
-        { name: "Proposal Generation", length: "4:01" },
-        { name: "Internal Tools", length: "3:33" },
-      ],
-    },
-    {
-      title: "Systems Integration",
-      cover: "Connected",
-      art: "orbit",
-      description:
-        "I connect CRM and ERP systems like Frappe CRM and ERPNext through APIs and webhooks so data flows between tools.",
-      tracks: [
-        { name: "Frappe CRM", length: "3:18" },
-        { name: "ERPNext", length: "3:52" },
-        { name: "Webhooks", length: "2:36" },
-        { name: "REST APIs", length: "3:05" },
-      ],
-    },
-  ]
-
   const latestPosts = getSortedPostsData().slice(0, 3)
 
   return (
@@ -138,18 +95,6 @@ export default function HomePage() {
               ))}
             </div>
           </Card>
-        </div>
-
-        {/* What I Do */}
-        <div className="mb-8 border-b border-border pb-8">
-          <h2 className={sectionLabelClass}>
-            What I Do
-          </h2>
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {focusAreas.map((album, i) => (
-              <AlbumCard key={album.title} album={album} index={i} />
-            ))}
-          </div>
         </div>
 
         {/* Projects */}
