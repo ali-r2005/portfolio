@@ -62,10 +62,6 @@ export function HeroPoster() {
             I build things that keep running while you sleep.
           </p>
 
-          <p className="dream-wide text-[0.65rem] leading-relaxed text-white/70">
-            Stay a little longer. It gets weirder, and better, below.
-          </p>
-
           <div className="flex flex-col gap-3 md:items-end">
             <svg
               viewBox={`0 0 ${barcode.width} 36`}
