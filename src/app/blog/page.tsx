@@ -1,7 +1,8 @@
 import Link from "next/link"
 import Image from "next/image"
 import type { Metadata } from "next"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { ArrowRightIcon } from "@heroicons/react/24/outline"
+import "@/components/home/home.css"
 import { getSortedPostsData } from "@/lib/posts"
 import { BASE_URL } from "@/lib/constants"
 
@@ -44,33 +45,40 @@ export default function BlogPage() {
   return (
     <PageShell>
       <JsonLd data={jsonLdData} />
-      <PageHeader eyebrow="Vol. 04 / Writing" title="Blog" subtitle="Articles and thoughts on building software that keeps running." />
+      <PageHeader
+        eyebrow="Dream journal"
+        title="Blog"
+        subtitle="Articles and thoughts on building software that keeps running."
+      />
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
-        {posts.map((post) => (
-          <Link key={post.slug} href={`/blog/${post.slug}`}>
-            <Card className="overflow-hidden border-border bg-card pt-0 transition-colors hover:bg-muted/50">
-              <div className="relative h-56 -mx-(--card-spacing) w-auto">
+      <ol className="border-t border-white/10">
+        {posts.map((post, i) => (
+          <li key={post.slug} data-reveal style={{ "--i": i % 4 } as React.CSSProperties}>
+            <Link
+              href={`/blog/${post.slug}`}
+              className="track-row group grid items-center gap-6 border-b border-white/10 px-2 py-8 sm:grid-cols-[13rem_1fr_auto] md:gap-10 md:px-4 md:py-10"
+            >
+              <div className="relative aspect-[16/10] overflow-hidden rounded-xl">
                 <Image
                   src={post.coverImage}
-                  alt={post.title}
+                  alt=""
                   fill
-                  className="object-cover"
+                  sizes="(min-width: 640px) 208px, 100vw"
+                  className="object-cover [filter:url(#thermal)] transition-[filter,transform] duration-700 group-hover:scale-105 group-hover:[filter:none]"
                 />
               </div>
-              <CardHeader className="pb-3 pt-6">
-                <div className="flex items-start justify-between gap-4">
-                  <CardTitle className="text-lg text-foreground">{post.title}</CardTitle>
-                  <span className="shrink-0 text-sm text-muted-foreground">{post.date}</span>
-                </div>
-              </CardHeader>
-              <CardContent className="pb-6">
-                <p className="text-base leading-relaxed text-text-secondary">{post.excerpt}</p>
-              </CardContent>
-            </Card>
-          </Link>
+              <div>
+                <span className="ds-eyebrow !text-[0.6rem]">{post.date}</span>
+                <h2 className="ds-h3 mt-3 !text-[clamp(1.2rem,2.2vw,1.7rem)]">{post.title}</h2>
+                <p className="mt-3 max-w-2xl text-base leading-relaxed text-white/70">{post.excerpt}</p>
+              </div>
+              <span className="hidden h-12 w-12 items-center justify-center rounded-full border border-white/20 transition-transform duration-700 group-hover:translate-x-2 sm:flex">
+                <ArrowRightIcon className="h-5 w-5" />
+              </span>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ol>
     </PageShell>
   )
 }

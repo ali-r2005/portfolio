@@ -1,0 +1,177 @@
+/* Falling-asleep intro (home, once per session) */
+
+.sleep-intro {
+  display: none;
+}
+
+html[data-intro] .sleep-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: block;
+  cursor: pointer;
+}
+
+.sleep-intro-out {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.9s ease,
+    visibility 0s 0.9s;
+}
+
+/* Dream seen through barely-open eyes */
+.sleep-blur {
+  position: absolute;
+  inset: 0;
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+  background: rgb(5 3 15 / 0.35);
+  animation: sleep-blur 3.6s ease forwards;
+}
+
+.sleep-lid {
+  position: absolute;
+  left: -5%;
+  width: 110%;
+  height: 52%;
+  background: #030109;
+}
+
+.sleep-lid-top {
+  top: 0;
+  border-radius: 0 0 50% 50% / 0 0 22% 22%;
+  box-shadow: 0 30px 60px 10px #030109;
+  animation: lid-top 3.6s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+
+.sleep-lid-bottom {
+  bottom: 0;
+  border-radius: 50% 50% 0 0 / 22% 22% 0 0;
+  box-shadow: 0 -30px 60px 10px #030109;
+  animation: lid-bottom 3.6s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+
+.sleep-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-unbounded), system-ui, sans-serif;
+  font-weight: 200;
+  font-size: clamp(0.9rem, 2.2vw, 1.25rem);
+  letter-spacing: 0.4em;
+  text-transform: lowercase;
+  color: rgb(255 255 255 / 0.85);
+  transform: translateY(-50%);
+  opacity: 0;
+}
+
+.sleep-line-a {
+  animation: sleep-line 1.5s ease 0.15s forwards;
+}
+
+.sleep-line-b {
+  animation: sleep-line 1.3s ease 1.45s forwards;
+}
+
+.sleep-skip {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  z-index: 1;
+  transform: translateX(-50%);
+  font-family: var(--font-unbounded), system-ui, sans-serif;
+  font-size: 0.58rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.4);
+  animation: sleep-fade 3.6s ease forwards;
+}
+
+/* Lids: closed → flutter open → blink → open wide */
+@keyframes lid-top {
+  0%,
+  30% {
+    transform: translateY(0);
+  }
+  44% {
+    transform: translateY(-34%);
+  }
+  52% {
+    transform: translateY(0);
+  }
+  60% {
+    transform: translateY(-20%);
+  }
+  100% {
+    transform: translateY(-112%);
+  }
+}
+
+@keyframes lid-bottom {
+  0%,
+  30% {
+    transform: translateY(0);
+  }
+  44% {
+    transform: translateY(34%);
+  }
+  52% {
+    transform: translateY(0);
+  }
+  60% {
+    transform: translateY(20%);
+  }
+  100% {
+    transform: translateY(112%);
+  }
+}
+
+@keyframes sleep-blur {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sleep-line {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+    letter-spacing: 0.6em;
+  }
+  35%,
+  65% {
+    opacity: 1;
+    filter: blur(0);
+    letter-spacing: 0.4em;
+  }
+  100% {
+    opacity: 0;
+    filter: blur(6px);
+    letter-spacing: 0.3em;
+  }
+}
+
+@keyframes sleep-fade {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Keep the navbar out of the dream until the eyes open */
+html[data-intro]:not([data-awake]) .site-nav {
+  opacity: 0;
+  pointer-events: none;
+}

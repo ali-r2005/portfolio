@@ -1,0 +1,107 @@
+/* Album sleeves + vinyl (projects as records) */
+
+.album {
+  isolation: isolate;
+}
+
+.album-sleeve {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  overflow: hidden;
+  border-radius: 1.4rem;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: #0c0620;
+  box-shadow:
+    0 30px 70px -30px rgb(0 0 0 / 0.9),
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+  transition: transform 0.8s var(--ease-dream);
+}
+
+.album-cover {
+  filter: url(#thermal) contrast(1.05);
+  transform: scale(1.04);
+  transition: transform 1.2s var(--ease-dream);
+}
+
+/* A light wash in each record's own direction, for variety across the shelf */
+.album-tint {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+}
+
+.album-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(8 4 24 / 0.6) 0%, transparent 24%, rgb(8 4 24 / 0.35) 42%, rgb(8 4 24 / 0.9) 68%, rgb(8 4 24 / 0.97) 100%),
+    radial-gradient(120% 80% at 80% 0%, rgb(255 255 255 / 0.12), transparent 50%);
+}
+
+/* The record */
+.album-vinyl {
+  position: absolute;
+  inset: 5%;
+  z-index: 0;
+  display: block;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 0 30%, rgb(255 255 255 / 0.04) 30.5% 31%, transparent 31.5%),
+    conic-gradient(from 30deg, rgb(255 255 255 / 0.1), transparent 12%, rgb(255 255 255 / 0.08) 25%, transparent 40%, rgb(255 255 255 / 0.1) 55%, transparent 70%, rgb(255 255 255 / 0.08) 85%, transparent),
+    repeating-radial-gradient(circle, #121016 0 2px, #1c1922 2px 3px);
+  box-shadow: 0 20px 50px -20px rgb(0 0 0 / 0.9);
+  transition: transform 0.9s var(--ease-dream);
+}
+
+.album-label {
+  position: absolute;
+  inset: 33%;
+  display: block;
+  border-radius: 50%;
+  animation: album-spin 6s linear infinite;
+  animation-play-state: paused;
+}
+
+.album-hole {
+  position: absolute;
+  inset: 44%;
+  display: block;
+  border-radius: 50%;
+  background: #05030f;
+}
+
+.album:hover .album-vinyl,
+.album-slot[data-active] .album-vinyl {
+  transform: translateX(34%);
+}
+
+.album:hover .album-label,
+.album-slot[data-active] .album-label {
+  animation-play-state: running;
+}
+
+.album:hover .album-cover {
+  transform: scale(1.1);
+}
+
+.album:hover .album-sleeve {
+  transform: translateX(-4%);
+}
+
+.album-slot {
+  transform-origin: 50% 50%;
+}
+
+@keyframes album-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .album-label {
+    animation: none;
+  }
+}

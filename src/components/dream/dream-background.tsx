@@ -1,82 +1,81 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
+import Lenis from "lenis"
+import "lenis/dist/lenis.css"
 import "./dream.css"
-import { DreamStars } from "./dream-stars"
-import { DreamFalling } from "./dream-falling"
-import { DreamMelt } from "./dream-melt"
+import { DreamSky } from "./dream-sky"
+import { dream } from "./dream-store"
 
 /**
- * The night sky behind every page: gradient sky, drifting colour, stars,
- * vignette and film grain. The home page adds its hands and moon on top.
- * A scroll controller writes `--depth` (0 → 1) on
- * the root element, eased so the background lags slightly behind the page, and
- * all layers react to it in pure CSS.
+ * The dream behind every page, and the one scroll controller for the site.
+ *
+ * Lenis gives smooth, inertial scrolling. Each frame we publish scroll depth
+ * (0 = night, 1 = dawn) and speed to the shared store, and write `--depth`
+ * only on the background element, so the page itself is never restyled.
  */
 export function DreamBackground() {
+  const bgRef = useRef<HTMLDivElement>(null)
+
   useEffect(() => {
-    const root = document.documentElement
+    const bg = bgRef.current
+    if (!bg) return
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
-    let target = 0
-    let current = 0
+    const lenis = reduceMotion
+      ? null
+      : new Lenis({
+          lerp: 0.085,
+          smoothWheel: true,
+          anchors: { offset: -96 },
+          autoRaf: false,
+        })
+    dream.lenis = lenis
+
     let raf = 0
-    let last = 0
+    let lastY = window.scrollY
+    let written = -1
 
-    const readTarget = () => {
-      const max = root.scrollHeight - window.innerHeight
-      target = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
-    }
+    const tick = (time: number) => {
+      lenis?.raf(time)
+      const y = lenis ? lenis.scroll : window.scrollY
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      dream.scroll = y
+      dream.depth = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0
+      dream.velocity = lenis ? lenis.velocity : y - lastY
+      lastY = y
 
-    const tick = (now: number) => {
-      // Ease toward the scroll position for a floaty, dreamy lag.
-      // Time-based so the feel is the same at any frame rate.
-      const dt = Math.min(0.1, (now - last) / 1000)
-      last = now
-      current += (target - current) * (reduceMotion ? 1 : 1 - Math.exp(-dt * 5))
-      if (Math.abs(target - current) < 0.0004) current = target
-      root.style.setProperty("--depth", current.toFixed(4))
-      raf = current === target ? 0 : requestAnimationFrame(tick)
-    }
-
-    const kick = () => {
-      readTarget()
-      if (!raf) {
-        last = performance.now()
-        raf = requestAnimationFrame(tick)
+      if (Math.abs(dream.depth - written) > 0.0008) {
+        written = dream.depth
+        bg.style.setProperty("--depth", written.toFixed(4))
       }
+      raf = requestAnimationFrame(tick)
     }
-
-    kick()
-    window.addEventListener("scroll", kick, { passive: true })
-    window.addEventListener("resize", kick)
+    raf = requestAnimationFrame(tick)
 
     return () => {
-      window.removeEventListener("scroll", kick)
-      window.removeEventListener("resize", kick)
-      if (raf) cancelAnimationFrame(raf)
-      root.style.removeProperty("--depth")
+      cancelAnimationFrame(raf)
+      lenis?.destroy()
+      dream.lenis = null
     }
   }, [])
 
   return (
     <>
-      <div className="dream-bg" aria-hidden="true">
+      <div ref={bgRef} className="dream-bg" aria-hidden="true">
         <div className="dream-sky dream-sky-night" />
         <div className="dream-sky dream-sky-mid" />
         <div className="dream-sky dream-sky-dawn" />
+        <div className="dream-aurora dream-aurora-a" />
+        <div className="dream-aurora dream-aurora-b" />
         <div className="dream-blob dream-blob-a" />
         <div className="dream-blob dream-blob-b" />
-
-        <DreamStars />
-        <DreamFalling />
-
+        <DreamSky />
+        <div className="dream-cloud dream-cloud-a" />
+        <div className="dream-cloud dream-cloud-b" />
+        <div className="dream-cloud dream-cloud-c" />
         <div className="dream-vignette" />
       </div>
-
-      <DreamMelt />
-
-      {/* Film grain sits above all content */}
       <div className="dream-grain" aria-hidden="true" />
     </>
   )

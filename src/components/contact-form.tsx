@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { sendContactEmail } from "@/actions/contact"
@@ -40,7 +39,7 @@ export function ContactForm() {
   }
 
   return (
-    <form className="space-y-4" onSubmit={handleSubmit}>
+    <form className="space-y-5" onSubmit={handleSubmit}>
       {status && (
         <div
           className={`flex items-start gap-3 rounded-lg border p-4 text-sm ${
@@ -59,21 +58,21 @@ export function ContactForm() {
       )}
 
       <div>
-        <label className="mb-1 md:mb-2 block text-sm font-medium text-foreground">
-          Name <span className="text-destructive">*</span>
+        <label className="ds-eyebrow mb-2 block !text-[0.6rem]">
+          Name <span className="text-[var(--primary)]">*</span>
         </label>
         <Input
           placeholder="Your name"
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
-          className="border-border bg-input text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
+          className="h-12 rounded-xl border-white/12 bg-white/[0.04] px-4 text-base text-white placeholder:text-white/35 focus-visible:border-[var(--primary)] focus-visible:ring-[var(--primary)]/30"
         />
       </div>
 
       <div>
-        <label className="mb-1 md:mb-2 block text-sm font-medium text-foreground">
-          Email <span className="text-destructive">*</span>
+        <label className="ds-eyebrow mb-2 block !text-[0.6rem]">
+          Email <span className="text-[var(--primary)]">*</span>
         </label>
         <Input
           type="email"
@@ -81,30 +80,26 @@ export function ContactForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          className="border-border bg-input text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
+          className="h-12 rounded-xl border-white/12 bg-white/[0.04] px-4 text-base text-white placeholder:text-white/35 focus-visible:border-[var(--primary)] focus-visible:ring-[var(--primary)]/30"
         />
       </div>
 
       <div>
-        <label className="mb-1 md:mb-2 block text-sm font-medium text-foreground">
+        <label className="ds-eyebrow mb-2 block !text-[0.6rem]">
           Message
         </label>
         <Textarea
           placeholder="Type your message..."
-          rows={4}
+          rows={5}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="border-border bg-input text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
+          className="min-h-36 rounded-xl py-3 border-white/12 bg-white/[0.04] px-4 text-base text-white placeholder:text-white/35 focus-visible:border-[var(--primary)] focus-visible:ring-[var(--primary)]/30"
         />
       </div>
 
-      <Button
-        type="submit"
-        disabled={isSubmitting}
-        className="w-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
-      >
-        {isSubmitting ? "Sending..." : "Send Message"}
-      </Button>
+      <button type="submit" disabled={isSubmitting} className="ds-btn mt-2 w-full disabled:opacity-50">
+        {isSubmitting ? "Sending…" : "Send message"}
+      </button>
     </form>
   )
 }

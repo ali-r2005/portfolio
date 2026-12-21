@@ -4,7 +4,6 @@ import { useState } from "react"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
 import { PageHeader } from "@/components/layout/page-header"
-import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -312,22 +311,22 @@ Status: Viewed by Client (Instant Tracking)`,
   }
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-24 md:space-y-32">
       <PageHeader
-        eyebrow="Vol. 03 / Services"
+        eyebrow="For hire"
         title="Services & Automation"
         subtitle="Full-Stack Next.js development & business workflow automation"
       >
         <div className="flex flex-wrap items-center gap-3">
           <a
             href="#contact"
-            className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            className="ds-btn"
           >
             Book a Call
           </a>
           <a
             href="#case-studies"
-            className="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:bg-white/10"
+            className="ds-btn-ghost"
           >
             Case Studies
           </a>
@@ -340,8 +339,8 @@ Status: Viewed by Client (Instant Tracking)`,
           <div className="space-y-6">
 
             {/* Main Headline */}
-            <h2 className="text-xl font-semibold text-foreground sm:text-2xl leading-snug">
-              I Build Fast Next.js Websites & <span className="text-primary">Automate Your Business Operations.</span>
+            <h2 className="ds-h2 !text-[clamp(1.6rem,3.6vw,2.8rem)] !normal-case !leading-[1.1]">
+              I Build Fast Next.js Websites & <span className="ds-heat-text">Automate Your Business Operations.</span>
             </h2>
 
             {/* Subheadline */}
@@ -353,14 +352,14 @@ Status: Viewed by Client (Instant Tracking)`,
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <a
                 href="#case-studies"
-                className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+                className="ds-btn"
               >
                 Explore Case Studies
-                <ArrowRightIcon className="ml-2 size-4" />
+                <ArrowRightIcon className="size-3.5" />
               </a>
               <a
                 href="#contact"
-                className="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-sidebar px-6 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+                className="ds-btn-ghost"
               >
                 Book a Technical Call
               </a>
@@ -371,9 +370,9 @@ Status: Viewed by Client (Instant Tracking)`,
               {trustMetrics.map((item, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center gap-3 rounded-lg border border-border bg-sidebar p-4 transition-colors hover:bg-muted/50"
+                  className="flex items-center gap-3 rounded-xl border border-border bg-sidebar p-4 transition-colors hover:bg-muted/50"
                 >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-card">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-card">
                     {item.icon}
                   </div>
                   <span className="text-sm font-medium text-foreground">{item.label}</span>
@@ -386,12 +385,12 @@ Status: Viewed by Client (Instant Tracking)`,
 
       {/* SECTION 2: THE PROBLEM & SOLUTION */}
       <section>
-        <h2 className="ds-h2 mb-8">
+        <h2 className="ds-eyebrow mb-6">
           Problem & Solution
         </h2>
 
         <div className="mb-6">
-          <h3 className="text-xl font-semibold text-foreground sm:text-2xl">
+          <h3 className="ds-h3 !text-[clamp(1.25rem,2.4vw,1.75rem)]">
             Most websites are disconnected from how the business actually runs.
           </h3>
           <p className="mt-2 text-base text-text-secondary max-w-3xl">
@@ -409,7 +408,7 @@ Status: Viewed by Client (Instant Tracking)`,
                     {card.subtitle}
                   </span>
                 </div>
-                <CardTitle className="text-lg font-semibold text-foreground">{card.title}</CardTitle>
+                <CardTitle className="ds-h3">{card.title}</CardTitle>
               </CardHeader>
               <CardContent className="p-0 pt-2 space-y-3">
                 {card.points.map((pt, pIdx) => (
@@ -430,12 +429,12 @@ Status: Viewed by Client (Instant Tracking)`,
 
       {/* SECTION 3: FEATURED CASE STUDIES */}
       <section id="case-studies" className="scroll-mt-20">
-        <h2 className="ds-h2 mb-8">
+        <h2 className="ds-eyebrow mb-6">
           Featured Case Studies
         </h2>
 
         <div className="mb-6">
-          <h3 className="text-xl font-semibold text-foreground sm:text-2xl">Real business systems engineered for performance</h3>
+          <h3 className="ds-h3 !text-[clamp(1.25rem,2.4vw,1.75rem)]">Real business systems engineered for performance</h3>
           <p className="mt-2 text-base text-text-secondary">
             End-to-end architectures replacing fragmented tools with automated operations.
           </p>
@@ -455,12 +454,12 @@ Status: Viewed by Client (Instant Tracking)`,
               </div>
 
               <div>
-                <h3 className="text-xl sm:text-2xl font-semibold text-foreground">{caseStudies[0].title}</h3>
+                <h3 className="ds-h3 !text-[clamp(1.25rem,2.4vw,1.75rem)]">{caseStudies[0].title}</h3>
                 <p className="mt-1 text-base text-text-secondary">{caseStudies[0].subtitle}</p>
               </div>
 
               {/* Problem Quote */}
-              <div className="rounded-lg border border-border bg-sidebar p-4">
+              <div className="rounded-xl border border-border bg-sidebar p-4">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">Problem Statement</p>
                 <p className="text-base text-foreground leading-relaxed">&ldquo;{caseStudies[0].problem}&rdquo;</p>
               </div>
@@ -470,7 +469,7 @@ Status: Viewed by Client (Instant Tracking)`,
                 <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-3">Solution Architecture Built</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                   {caseStudies[0].solution?.map((sol, idx) => (
-                    <div key={idx} className="rounded-lg border border-border bg-sidebar p-4">
+                    <div key={idx} className="rounded-xl border border-border bg-sidebar p-4">
                       <p className="text-sm font-semibold text-primary">{idx + 1}. {sol.label}</p>
                       <p className="text-sm text-text-secondary mt-1 leading-relaxed">{sol.desc}</p>
                     </div>
@@ -508,11 +507,11 @@ Status: Viewed by Client (Instant Tracking)`,
                   </Badge>
 
                   <div>
-                    <h3 className="text-lg font-semibold text-foreground">{cs.title}</h3>
+                    <h3 className="ds-h3">{cs.title}</h3>
                     <p className="mt-1 text-sm text-text-secondary leading-relaxed">{cs.subtitle}</p>
                   </div>
 
-                  <div className="rounded-lg border border-border bg-sidebar p-3">
+                  <div className="rounded-xl border border-border bg-sidebar p-3">
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">Problem</p>
                     <p className="text-sm text-foreground leading-relaxed">&ldquo;{cs.problem}&rdquo;</p>
                   </div>
@@ -551,12 +550,12 @@ Status: Viewed by Client (Instant Tracking)`,
 
       {/* SECTION 4: INTERACTIVE SYSTEM ARCHITECTURE */}
       <section>
-        <h2 className="ds-h2 mb-8">
+        <h2 className="ds-eyebrow mb-6">
           System Architecture
         </h2>
 
         <div className="mb-6">
-          <h3 className="text-xl font-semibold text-foreground sm:text-2xl">How The Business System Connects</h3>
+          <h3 className="ds-h3 !text-[clamp(1.25rem,2.4vw,1.75rem)]">How The Business System Connects</h3>
           <p className="mt-2 text-base text-text-secondary">
             Here is how a modern frontend connects seamlessly with backend automations and ERP systems.
           </p>
@@ -595,14 +594,14 @@ Status: Viewed by Client (Instant Tracking)`,
           </div>
 
           {/* Active Step Details & Code Inspection */}
-          <div className="rounded-lg border border-border bg-sidebar p-6 space-y-4">
+          <div className="rounded-xl border border-border bg-sidebar p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground font-semibold text-sm">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground font-semibold text-sm">
                   0{pipelineSteps[activeStep].step}
                 </div>
                 <div>
-                  <h3 className="text-base md:text-lg font-semibold text-foreground">
+                  <h3 className="ds-h3">
                     {pipelineSteps[activeStep].title}
                   </h3>
                   <p className="text-xs text-primary font-medium uppercase tracking-wider">
@@ -623,7 +622,7 @@ Status: Viewed by Client (Instant Tracking)`,
             </p>
 
             {/* Code / Data Payload Preview */}
-            <div className="mt-4 rounded-lg border border-border bg-card p-4 overflow-x-auto">
+            <div className="mt-4 rounded-xl border border-border bg-card p-4 overflow-x-auto">
               <div className="flex items-center justify-between mb-2 text-xs text-muted-foreground font-mono">
                 <span>payload.json</span>
                 <span>Sub-system Integration</span>
@@ -638,12 +637,12 @@ Status: Viewed by Client (Instant Tracking)`,
 
       {/* SECTION 5: SERVICES & SOLUTIONS */}
       <section>
-        <h2 className="ds-h2 mb-8">
+        <h2 className="ds-eyebrow mb-6">
           Services & Capabilities
         </h2>
 
         <div className="mb-6">
-          <h3 className="text-xl font-semibold text-foreground sm:text-2xl">Tailored Engineering & Automation Services</h3>
+          <h3 className="ds-h3 !text-[clamp(1.25rem,2.4vw,1.75rem)]">Tailored Engineering & Automation Services</h3>
           <p className="mt-2 text-base text-text-secondary">
             Grow your traffic and streamline your operations with custom full-stack solutions.
           </p>
@@ -653,10 +652,10 @@ Status: Viewed by Client (Instant Tracking)`,
           {services.map((srv, idx) => (
             <Card key={idx} className="border-border bg-card p-6 md:p-8 flex flex-col justify-between transition-colors hover:bg-muted/50">
               <CardHeader className="p-0 pb-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-sidebar text-primary mb-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-sidebar text-primary mb-4">
                   {srv.icon}
                 </div>
-                <CardTitle className="text-lg font-semibold text-foreground">{srv.title}</CardTitle>
+                <CardTitle className="ds-h3">{srv.title}</CardTitle>
               </CardHeader>
               <CardContent className="p-0 pt-2">
                 <ul className="space-y-2.5">
@@ -675,12 +674,12 @@ Status: Viewed by Client (Instant Tracking)`,
 
       {/* SECTION 6: WHY WORK WITH ME */}
       <section>
-        <h2 className="ds-h2 mb-8">
+        <h2 className="ds-eyebrow mb-6">
           Why Work With Me
         </h2>
 
         <div className="mb-6">
-          <h3 className="text-xl font-semibold text-foreground sm:text-2xl">
+          <h3 className="ds-h3 !text-[clamp(1.25rem,2.4vw,1.75rem)]">
             Full-Stack Technical Depth + Business Outcome Focus
           </h3>
         </div>
@@ -695,7 +694,7 @@ Status: Viewed by Client (Instant Tracking)`,
                     {pt.icon}
                   </div>
                 </div>
-                <h3 className="text-base font-semibold text-foreground">{pt.title}</h3>
+                <h3 className="ds-h3 !text-base">{pt.title}</h3>
                 <p className="text-base text-text-secondary leading-relaxed">{pt.desc}</p>
               </div>
             </Card>
@@ -705,13 +704,13 @@ Status: Viewed by Client (Instant Tracking)`,
 
       {/* SECTION 7: CALL TO ACTION / CONTACT FORM */}
       <section id="contact" className="scroll-mt-20">
-        <h2 className="ds-h2 mb-8">
+        <h2 className="ds-eyebrow mb-6">
           Let&apos;s Build Together
         </h2>
 
         <Card className="border-border bg-card p-6 md:p-8">
           <div className="max-w-3xl mb-8">
-            <h3 className="text-xl font-semibold text-foreground sm:text-2xl">
+            <h3 className="ds-h3 !text-[clamp(1.25rem,2.4vw,1.75rem)]">
               Ready to Automate Your Business & Upgrade Your Web Platform?
             </h3>
             <p className="mt-2 text-base text-text-secondary leading-relaxed">
@@ -722,7 +721,7 @@ Status: Viewed by Client (Instant Tracking)`,
           <div className="max-w-2xl">
             {status && (
               <div
-                className={`mb-6 flex items-start gap-3 rounded-lg border p-4 text-sm ${
+                className={`mb-6 flex items-start gap-3 rounded-xl border p-4 text-sm ${
                   status.type === "success"
                     ? "border-success/30 bg-success/10 text-success"
                     : "border-destructive/30 bg-destructive/10 text-destructive"
@@ -740,8 +739,8 @@ Status: Viewed by Client (Instant Tracking)`,
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="landing-name" className="mb-1 md:mb-2 block text-sm font-medium text-foreground">
-                    Name <span className="text-destructive">*</span>
+                  <label htmlFor="landing-name" className="ds-eyebrow mb-2 block !text-[0.6rem]">
+                    Name <span className="text-[var(--primary)]">*</span>
                   </label>
                   <Input
                     id="landing-name"
@@ -749,12 +748,12 @@ Status: Viewed by Client (Instant Tracking)`,
                     placeholder="Your name"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="border-border bg-input text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
+                    className="h-12 rounded-xl border-white/12 bg-white/[0.04] px-4 text-base text-white placeholder:text-white/35 focus-visible:border-[var(--primary)] focus-visible:ring-[var(--primary)]/30"
                   />
                 </div>
                 <div>
-                  <label htmlFor="landing-email" className="mb-1 md:mb-2 block text-sm font-medium text-foreground">
-                    Email Address <span className="text-destructive">*</span>
+                  <label htmlFor="landing-email" className="ds-eyebrow mb-2 block !text-[0.6rem]">
+                    Email Address <span className="text-[var(--primary)]">*</span>
                   </label>
                   <Input
                     id="landing-email"
@@ -763,14 +762,14 @@ Status: Viewed by Client (Instant Tracking)`,
                     placeholder="your@email.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="border-border bg-input text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
+                    className="h-12 rounded-xl border-white/12 bg-white/[0.04] px-4 text-base text-white placeholder:text-white/35 focus-visible:border-[var(--primary)] focus-visible:ring-[var(--primary)]/30"
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="landing-projectType" className="mb-1 md:mb-2 block text-sm font-medium text-foreground">
-                  Project Type <span className="text-destructive">*</span>
+                <label htmlFor="landing-projectType" className="ds-eyebrow mb-2 block !text-[0.6rem]">
+                  Project Type <span className="text-[var(--primary)]">*</span>
                 </label>
                 <Select
                   id="landing-projectType"
@@ -778,7 +777,7 @@ Status: Viewed by Client (Instant Tracking)`,
                   value={formData.projectType}
                   onValueChange={(value) => value && setFormData({ ...formData, projectType: value })}
                 >
-                  <SelectTrigger id="landing-projectType">
+                  <SelectTrigger id="landing-projectType" className="!h-12 w-full rounded-xl border-white/12 bg-white/[0.04] px-4 text-base">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -792,8 +791,8 @@ Status: Viewed by Client (Instant Tracking)`,
               </div>
 
               <div>
-                <label htmlFor="landing-details" className="mb-1 md:mb-2 block text-sm font-medium text-foreground">
-                  Project Details <span className="text-destructive">*</span>
+                <label htmlFor="landing-details" className="ds-eyebrow mb-2 block !text-[0.6rem]">
+                  Project Details <span className="text-[var(--primary)]">*</span>
                 </label>
                 <Textarea
                   id="landing-details"
@@ -802,14 +801,14 @@ Status: Viewed by Client (Instant Tracking)`,
                   placeholder="Tell me about your business goals, current bottlenecks, or desired timeline..."
                   value={formData.details}
                   onChange={(e) => setFormData({ ...formData, details: e.target.value })}
-                  className="border-border bg-input text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
+                  className="min-h-36 rounded-xl py-3 border-white/12 bg-white/[0.04] px-4 text-base text-white placeholder:text-white/35 focus-visible:border-[var(--primary)] focus-visible:ring-[var(--primary)]/30"
                 />
               </div>
 
-              <Button
+              <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50 h-10 font-semibold cursor-pointer"
+                className="ds-btn w-full disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <span className="flex items-center gap-2">
@@ -822,7 +821,7 @@ Status: Viewed by Client (Instant Tracking)`,
                     Send Project Inquiry
                   </span>
                 )}
-              </Button>
+              </button>
 
               <div className="pt-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-muted-foreground">
                 <span>Prefer direct email? <a href="mailto:ali.rami.6699@gmail.com" className="text-primary hover:underline">ali.rami.6699@gmail.com</a></span>

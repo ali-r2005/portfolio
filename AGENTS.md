@@ -25,7 +25,7 @@ Removed routes (permanently redirected in `next.config.ts`): `/skills` and `/exp
 
 Data sources (`src/data/`): `projects.ts`, `experience.ts`, `skills.ts`. Home reads all of these directly, so edit the data files to change content rather than the page markup.
 
-Navigation: `src/components/layout/navbar.tsx` holds the link list (Home, Projects, Services, Blog, Contact → `/#contact`) with a mobile menu; `footer.tsx` repeats it.
+Navigation: `src/components/layout/navbar.tsx` holds the link list (Home, Projects, Services, Blog, plus a "Let's talk" button → `/#contact`) with a full-screen mobile menu; `footer.tsx` repeats it.
 
 Server actions: `src/actions/contact.ts` (`sendContactEmail`, uses Resend). It is shared by the home page form and the `/services` form.
 
@@ -41,28 +41,38 @@ Keep `src/app/sitemap.ts` in sync when a route is added or removed.
 
 ## 3. Design System ("Like Crazy" dream theme)
 
-Single dark theme: no light mode, no theme toggle. Every page sits on the global `DreamBackground` (sky, stars, grain, rendered in `layout.tsx`). Only the home page adds the hands + moon layer (`.dream-layer` + `ThermalHands`).
+Single dark theme: no light mode, no theme toggle. The site is one night that turns to dawn as you scroll, with records, tracks and liner notes as the metaphor (sections are "Track 0X").
+
+**Motion engine** (`src/components/dream/`):
+- `DreamBackground` (rendered once in `layout.tsx`) owns the only rAF loop: it drives Lenis smooth scroll and writes `dream.depth` (0 at top → 1 at bottom), `dream.velocity` and `dream.lenis` into the shared store `dream-store.ts`. Read scroll state from that store; do not add scroll listeners that write CSS vars on `<html>` (restyling the whole page each frame is what made the old site lag). `--depth` lives only on `.dream-bg`.
+- `DreamSky`: one canvas for all stars (twinkle, parallax, falling stars that speed up with scroll velocity, shooting stars). Fades as dawn comes.
+- `dream.css`: night → dawn sky layers, aurora, dawn clouds, static grain. Animate only `transform`/`opacity`.
+- `ThermalHands` + moon: home only, via `src/components/home/hands-layer.tsx` (dims after the hero so text stays legible).
+- `ThermalFilter`: SVG gradient map, use `filter: url(#thermal)` to give any image the thermal look (album covers, blog thumbnails).
+- Scroll reveal: add `data-reveal` (and optional `style={{"--i": n}}` for stagger) to any element; `RevealObserver` in the layout adds `.is-in`.
+
+**Home** (`src/components/home/`): `SleepIntro` (falling-asleep intro, once per session, decided before paint by the boot script in `layout.tsx`), `Hero`, `ScrollWords`, `SectionHeading`, `AlbumShelf` (pinned horizontal coverflow on md+, snap scroll on mobile) and `AlbumSleeve` (project as a record sleeve with vinyl; also used on `/projects` and project detail).
 
 **Shared layout components** (`src/components/layout/`):
-- `PageShell`: page container (`max-w-6xl`, responsive padding). Wrap every page's content in it.
-- `PageHeader`: `eyebrow` ("Vol. 0X / Name"), `title` (h1), optional `subtitle` and `children` (buttons), then the heat bar.
+- `PageShell`: page container (`max-w-6xl`, top padding clears the floating nav). Wrap every page's content in it.
+- `PageHeader`: `eyebrow`, `title` (h1), optional `subtitle` and `children` (buttons), then the heat bar.
 - `BackLink`: "Back to ..." link for detail pages.
-- `Navbar` and `Footer`: rendered once in `layout.tsx`.
+- `Navbar` (floating glass pill, hides on scroll down, full-screen mobile menu) and `Footer` (giant outlined name at dawn): rendered once in `layout.tsx`.
 - `Logo`: the single swappable brand slot. Replace only this component when the real logo is ready. Favicon/app icons (`src/app/icon0.svg`, `apple-icon.png`, `public/web-app-manifest-*.png`) still use the old logo.
 
-**Type classes** (`globals.css`): `ds-h1` (page title), `ds-h2` (section title, no dots), `ds-name` (hero), `ds-eyebrow` (small caps label), `ds-heatbar` (gradient divider).
+**Classes** (`globals.css`): `ds-display` (hero-size name), `ds-h1` (page title), `ds-h2` (section title), `ds-h3` (card/row title), `ds-eyebrow` (small caps label), `ds-lead` (intro paragraph), `ds-heat-text` (gradient text), `ds-heatbar` (gradient divider), `ds-glass` (glass panel), `ds-chip`, `ds-btn` (primary gradient pill), `ds-btn-ghost`, `ds-link` (underline grow), `ds-marquee`.
 
-**Cards**: use the shadcn `Card`; glass blur is applied globally via `[data-slot="card"]`. Every top-level card inside `<main>` dissolves into a star as it scrolls up (burning edge, dust vortex into a glowing heart, star birth) (`src/components/dream/dream-melt.tsx`); it is skipped while an input inside the card has focus and for reduced motion. Padding `p-6 md:p-8`, grid gaps `gap-6` or more, sections separated by `mb-16 md:mb-20`.
+**Cards**: use `ds-glass` or the shadcn `Card` (glass blur applied via `[data-slot="card"]`). Padding `p-6 md:p-8`, gaps `gap-6` or more, home sections separated by generous vertical space.
 
-**Tokens**: use semantic tokens only (`bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `text-text-secondary`, `border-border`, `bg-primary` orange accent, `--heat-1..5`). No hardcoded hex in components.
+**Tokens**: semantic tokens (`bg-background`, `text-foreground`, `text-muted-foreground`, `text-text-secondary`, `border-border`, `bg-primary` orange accent, `--violet`, `--heat-1..5`, `--heat` gradient, `--ease-dream`). No hardcoded hex in components except the moonlight gold `#ffd28a` used for small accents.
 
 ---
 
 ## 4. Typography
 
-- Body: Jost at weight 500 (`font-sans`), `text-base` minimum. `text-xs` only for dates/badges.
-- Display: Jost thin uppercase (`ds-h1`/`ds-h2`/`ds-name`). Labels: Syncopate (`ds-eyebrow`).
-- Card titles: `text-lg font-semibold text-foreground`.
+- Body: Onest (`font-sans`, `--font-body`), `text-base` minimum. `text-xs` only for dates/badges.
+- Display and labels: Unbounded (`--font-unbounded`), thin/light uppercase for `ds-display`/`ds-h1`/`ds-h2`, `ds-eyebrow` for small labels.
+- Do not bring back Geist, Inter, Jost or Syncopate.
 
 ---
 

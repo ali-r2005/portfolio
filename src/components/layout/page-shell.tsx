@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils"
 
-/** The one content container every page uses. */
+/** Page container: same width and gutters on every page. */
 export function PageShell({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn("mx-auto max-w-6xl px-4 py-12 sm:px-6 md:px-8 md:py-16", className)}>{children}</div>
+  return <div className={cn("mx-auto w-full max-w-6xl px-5 pb-24 pt-32 sm:px-8 md:pt-40", className)}>{children}</div>
 }

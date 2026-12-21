@@ -1,14 +1,12 @@
 import Image from "next/image"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { Card } from "@/components/ui/card"
 import { getAllPostSlugs, getPostData } from "@/lib/posts"
 import { Markdown } from "@/components/markdown"
 import { BASE_URL } from "@/lib/constants"
 
 import { JsonLd } from "@/components/json-ld"
 import { PageShell } from "@/components/layout/page-shell"
-import { PageHeader } from "@/components/layout/page-header"
 import { BackLink } from "@/components/layout/back-link"
 
 export function generateStaticParams() {
@@ -103,19 +101,32 @@ export default async function BlogPostPage({
   return (
     <PageShell>
       <JsonLd data={jsonLdData} />
-      <BackLink href="/blog">Back to blog</BackLink>
+      <article className="mx-auto max-w-3xl">
+        <BackLink href="/blog">Dream journal</BackLink>
+        <header className="mb-12">
+          <p data-reveal className="ds-eyebrow">
+            {post.date}
+          </p>
+          <h1 data-reveal style={{ "--i": 1 } as React.CSSProperties} className="ds-h1 mt-5 !text-[clamp(2rem,5vw,3.6rem)]">
+            {post.title}
+          </h1>
+          {post.excerpt && (
+            <p data-reveal style={{ "--i": 2 } as React.CSSProperties} className="ds-lead mt-6">
+              {post.excerpt}
+            </p>
+          )}
+        </header>
 
-      <PageHeader eyebrow={post.date} title={post.title} />
+        <div data-reveal className="ds-glass relative mb-14 aspect-[16/9] overflow-hidden !rounded-[1.6rem] p-2">
+          <div className="relative h-full w-full overflow-hidden rounded-[1.1rem]">
+            <Image src={post.coverImage} alt={post.title} fill sizes="(min-width: 768px) 768px, 100vw" className="object-cover" priority />
+          </div>
+        </div>
 
-      <div className="relative mb-10 h-48 w-full overflow-hidden rounded-xl ring-1 ring-white/10 sm:h-64 md:h-80">
-        <Image src={post.coverImage} alt={post.title} fill className="object-cover" priority />
-      </div>
-
-      <Card className="border-border bg-card p-4 sm:p-6 md:p-8">
-        <div className="prose prose-invert prose-base max-w-none">
+        <div data-reveal className="post-body">
           <Markdown content={post.content} />
         </div>
-      </Card>
+      </article>
     </PageShell>
   )
 }

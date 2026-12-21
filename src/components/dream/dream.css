@@ -1,17 +1,12 @@
 /* ------------------------------------------------------------------
-   Dreamscape background (every page) + home-only hands layer + poster hero.
-   Colours, type and cards live in globals.css (the design system).
-   --depth (0 → 1) is written by DreamBackground as the visitor scrolls:
-   0 = deep night, 1 = dawn.
+   The dream: night-to-dawn sky behind every page, plus the home-only
+   hands layer. `--depth` (0 → 1) lives on .dream-bg only, written by
+   DreamBackground as you scroll: 0 = deep night, 1 = dawn.
+   Everything animated here is transform/opacity only (GPU-friendly).
 ------------------------------------------------------------------- */
 
-:root {
-  --depth: 0;
-}
-
-/* ---------- Fixed background stack ---------- */
-
 .dream-bg {
+  --depth: 0;
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -27,46 +22,81 @@
 
 /* Night: deep indigo, near-black edges */
 .dream-sky-night {
-  background: radial-gradient(120% 80% at 50% 25%, #2a0f7a 0%, #140838 45%, #05030f 100%);
+  background: radial-gradient(120% 80% at 50% 20%, #24106e 0%, #120734 45%, #05030f 100%);
   opacity: calc(1 - var(--depth));
 }
 
-/* Mid-descent: violet to hot magenta, peaks around depth 0.5 */
+/* Mid-descent: violet into hot magenta, peaks halfway down */
 .dream-sky-mid {
   background:
-    radial-gradient(90% 60% at 20% 80%, rgb(255 47 126 / 0.4), transparent 60%),
-    radial-gradient(90% 70% at 85% 25%, rgb(123 44 255 / 0.65), transparent 65%),
-    linear-gradient(180deg, #1c0a5a 0%, #6a1fb0 45%, #ff3d6e 100%);
+    radial-gradient(90% 60% at 20% 85%, rgb(255 47 126 / 0.38), transparent 60%),
+    radial-gradient(90% 70% at 85% 20%, rgb(123 44 255 / 0.6), transparent 65%),
+    linear-gradient(180deg, #1a0a55 0%, #5c1aa8 50%, #e0396e 100%);
   opacity: calc(4 * var(--depth) * (1 - var(--depth)));
 }
 
-/* Dawn: violet sky melting into orange and yellow at the horizon */
+/* Dawn: violet melting into orange and gold at the horizon */
 .dream-sky-dawn {
-  background: linear-gradient(180deg, #3a1a9a 0%, #8a2fb5 28%, #ff4f7a 55%, #ff9a2a 80%, #ffe066 100%);
+  background: linear-gradient(180deg, #34178f 0%, #7d2bb0 30%, #ff4f7a 58%, #ff9a2a 82%, #ffd866 100%);
   opacity: calc(var(--depth) * var(--depth));
 }
 
-/* Slow drifting colour blobs */
+/* Aurora ribbons: soft colour veils that sway at night, gone by dawn */
+.dream-aurora {
+  position: absolute;
+  left: -20%;
+  width: 140%;
+  height: 46vh;
+  border-radius: 50%;
+  opacity: calc(0.55 * (1 - var(--depth) * 1.6));
+  will-change: transform;
+}
+
+.dream-aurora-a {
+  top: 6vh;
+  background: radial-gradient(50% 50% at 50% 50%, rgb(120 90 255 / 0.32), rgb(190 70 255 / 0.12) 45%, transparent 70%);
+  animation: dream-aurora 22s ease-in-out infinite alternate;
+}
+
+.dream-aurora-b {
+  top: 22vh;
+  background: radial-gradient(50% 50% at 50% 50%, rgb(255 70 160 / 0.2), rgb(120 60 255 / 0.08) 50%, transparent 70%);
+  animation: dream-aurora 30s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes dream-aurora {
+  0% {
+    transform: translate3d(-6%, 0, 0) rotate(-4deg) scaleY(0.8);
+  }
+  50% {
+    transform: translate3d(3%, 3vh, 0) rotate(2deg) scaleY(1.15);
+  }
+  100% {
+    transform: translate3d(8%, -2vh, 0) rotate(5deg) scaleY(0.9);
+  }
+}
+
+/* Slow drifting colour */
 .dream-blob {
   position: absolute;
   width: 70vmax;
   height: 70vmax;
   border-radius: 50%;
-  mix-blend-mode: screen;
-  opacity: 0.55;
+  opacity: 0.5;
+  will-change: transform;
   animation: dream-drift 28s ease-in-out infinite alternate;
 }
 
 .dream-blob-a {
-  left: -20vmax;
-  top: -10vmax;
-  background: radial-gradient(circle, rgb(255 47 126 / 0.35), transparent 62%);
+  left: -22vmax;
+  top: -12vmax;
+  background: radial-gradient(circle, rgb(255 47 126 / 0.28), transparent 62%);
 }
 
 .dream-blob-b {
   right: -25vmax;
-  bottom: -20vmax;
-  background: radial-gradient(circle, rgb(59 75 255 / 0.4), transparent 62%);
+  bottom: -22vmax;
+  background: radial-gradient(circle, rgb(59 75 255 / 0.32), transparent 62%);
   animation-duration: 36s;
   animation-delay: -9s;
 }
@@ -77,129 +107,92 @@
   }
 }
 
+/* Dawn clouds: pink-gold wisps that rise into view near the end */
+.dream-cloud {
+  position: absolute;
+  height: 22vh;
+  border-radius: 50%;
+  opacity: calc(var(--depth) * var(--depth) * 0.9);
+  transform: translate3d(0, calc((1 - var(--depth)) * 30vh), 0);
+}
+
+.dream-cloud::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  will-change: transform;
+  animation: dream-cloud 40s linear infinite alternate;
+}
+
+.dream-cloud-a {
+  left: -10%;
+  top: 58vh;
+  width: 70%;
+}
+.dream-cloud-a::before {
+  background: radial-gradient(50% 50% at 50% 50%, rgb(255 190 210 / 0.45), transparent 70%);
+}
+
+.dream-cloud-b {
+  right: -15%;
+  top: 68vh;
+  width: 80%;
+}
+.dream-cloud-b::before {
+  background: radial-gradient(50% 50% at 50% 50%, rgb(255 210 160 / 0.42), transparent 70%);
+  animation-duration: 52s;
+  animation-direction: alternate-reverse;
+}
+
+.dream-cloud-c {
+  left: 20%;
+  top: 80vh;
+  width: 60%;
+}
+.dream-cloud-c::before {
+  background: radial-gradient(50% 50% at 50% 50%, rgb(255 240 200 / 0.4), transparent 70%);
+  animation-duration: 46s;
+}
+
+@keyframes dream-cloud {
+  to {
+    transform: translate3d(12%, -2vh, 0) scaleX(1.15);
+  }
+}
+
 .dream-vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(120% 90% at 50% 40%, transparent 50%, rgb(2 1 10 / 0.55) 100%);
+  background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgb(2 1 10 / 0.5) 100%);
 }
 
-/* ---------- Film grain (above everything) ---------- */
+.dream-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 
+/* Film grain: static, plain alpha (no blend mode, nothing to recomposite) */
 .dream-grain {
   position: fixed;
-  inset: -50%;
-  width: 200%;
-  height: 200%;
+  inset: 0;
   z-index: 40;
   pointer-events: none;
-  opacity: 0.16;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  animation: dream-grain 1.2s steps(6) infinite;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-@keyframes dream-grain {
-  0% {
-    transform: translate(0, 0);
-  }
-  20% {
-    transform: translate(-3%, 2%);
-  }
-  40% {
-    transform: translate(2%, -3%);
-  }
-  60% {
-    transform: translate(-2%, -1%);
-  }
-  80% {
-    transform: translate(3%, 3%);
-  }
-  100% {
-    transform: translate(0, 0);
-  }
+/* ---------- Home-only hands + moon ---------- */
+
+.dream-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
 }
 
-/* ---------- Poster hero ---------- */
-
-.dream-poster {
-  position: relative;
-  width: 100%;
-  max-width: none;
-  text-shadow: 0 2px 24px rgb(0 0 0 / 0.55);
-  padding: clamp(1.5rem, 4vw, 3.5rem);
-}
-
-.dream-thin {
-  font-family: var(--font-thin), system-ui, sans-serif;
-  text-transform: uppercase;
-}
-
-.dream-wide {
-  font-family: var(--font-wide), system-ui, sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
-}
-
-/* Fade + de-blur entrance */
-.dream-in {
-  animation: dream-in 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: var(--d, 0s);
-}
-
-@keyframes dream-in {
-  from {
-    opacity: 0;
-    filter: blur(14px);
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    filter: none;
-    transform: none;
-  }
-}
-
-.dream-cue {
-  animation: dream-cue 2.4s ease-in-out infinite;
-}
-
-@keyframes dream-cue {
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.6;
-  }
-  50% {
-    transform: translateY(8px);
-    opacity: 1;
-  }
-}
-
-/* ---------- Lighter on phones, calm for reduced motion ---------- */
-
-@media (max-width: 767px) {
-  .dream-grain {
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    animation: none;
-  }
-
-  .dream-blob {
-    animation: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dream-blob,
-  .dream-grain,
-  .dream-in,
-  .dream-cue {
-    animation: none !important;
-  }
-}
-
-/* Thermal hands + moon canvas (WebGL, transparent) */
 .dream-hands {
   position: absolute;
   inset: 0;
@@ -209,29 +202,20 @@
   filter: drop-shadow(0 0 28px rgb(190 80 255 / 0.35));
 }
 
-/* Realistic starfield (2D canvas), behind the hands */
-.dream-stars {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+/* ---------- Phones and reduced motion ---------- */
+
+@media (max-width: 767px) {
+  .dream-blob,
+  .dream-aurora,
+  .dream-cloud::before {
+    animation: none;
+  }
 }
 
-/* Full-screen transparent layer for home-only artwork (hands + moon) */
-.dream-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
+@media (prefers-reduced-motion: reduce) {
+  .dream-blob,
+  .dream-aurora,
+  .dream-cloud::before {
+    animation: none !important;
+  }
 }
-
-/* Cards melting into stars (see dream-melt.tsx) */
-.dream-melt {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 20;
-  pointer-events: none;
-}
-

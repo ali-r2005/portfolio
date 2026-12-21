@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import { dream } from "./dream-store"
 
 /**
  * Two real photographed hands and a real NASA moon, recoloured thermal-camera
@@ -147,7 +148,6 @@ export function ThermalHands() {
     gl.uniform1i(U("uTex"), 0)
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    const root = document.documentElement
 
     const layers: Record<"moon" | "top" | "bottom", Layer> = {
       moon: { src: "/dream/moon.jpg", tex: null, w: 900, h: 600, ready: false },
@@ -158,7 +158,6 @@ export function ThermalHands() {
     let raf = 0
     let alive = true
     let ready = false
-    let lastY = window.scrollY
     let vel = 0
 
     const draw = (now: number) => {
@@ -169,11 +168,9 @@ export function ThermalHands() {
       const vh = window.innerHeight
       const u = Math.min(vh, vw * 1.5) // layout unit, so phones keep the composition
 
-      const depth = clamp01(parseFloat(root.style.getPropertyValue("--depth") || "0") || 0)
+      const depth = clamp01(dream.depth)
       const t = reduceMotion ? 0 : now / 1000
-      const dS = reduceMotion ? 0 : Math.abs(window.scrollY - lastY)
-      lastY = window.scrollY
-      vel += (dS - vel) * 0.2
+      vel += ((reduceMotion ? 0 : Math.abs(dream.velocity)) - vel) * 0.2
       const wobble = Math.min(vel, 40) * 0.0016
 
       gl.viewport(0, 0, w, h)

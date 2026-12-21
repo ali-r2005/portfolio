@@ -1,5 +1,6 @@
+import Script from "next/script"
 import type { Metadata } from "next"
-import { Jost, Syncopate } from "next/font/google"
+import { Onest, Unbounded } from "next/font/google"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { Navbar } from "@/components/layout/navbar"
 import { Footer } from "@/components/layout/footer"
@@ -7,17 +8,23 @@ import { DreamBackground } from "@/components/dream/dream-background"
 import "./globals.css"
 import { GoogleAnalytics } from '@next/third-parties/google';
 
-// Dreamscape display fonts: thin elegant caps and a wide, clean sans.
-const jost = Jost({
-  variable: "--font-thin",
+import { RevealObserver } from "@/components/layout/reveal-observer"
+import { ThermalFilter } from "@/components/dream/thermal-filter"
+
+// Display: Unbounded (wide, rounded, tour-poster feel). Body: Onest.
+const unbounded = Unbounded({
+  variable: "--font-unbounded",
   subsets: ["latin"],
 })
 
-const syncopate = Syncopate({
-  variable: "--font-wide",
+const onest = Onest({
+  variable: "--font-body",
   subsets: ["latin"],
-  weight: ["400", "700"],
 })
+
+// Runs before paint: marks JS as on (enables scroll reveals) and decides
+// whether the falling-asleep intro plays (home page, once per session).
+const bootScript = `(function(){var d=document.documentElement;d.classList.add('js');try{if(location.pathname==='/'&&!sessionStorage.getItem('dreamt')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.setAttribute('data-intro','')}}catch(e){}})()`
 
 import { BASE_URL } from "@/lib/constants"
 
@@ -64,10 +71,15 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${jost.variable} ${syncopate.variable} dark min-h-full antialiased`}
+      className={`${unbounded.variable} ${onest.variable} dark min-h-full antialiased`}
+      suppressHydrationWarning
     >
       <body className="min-h-screen flex flex-col bg-background text-foreground">
+        <Script id="dream-boot" strategy="beforeInteractive">
+          {bootScript}
+        </Script>
         <TooltipProvider>
+          <ThermalFilter />
           <DreamBackground />
           <Navbar />
           <GoogleAnalytics gaId="G-JPM5BQYX6D" />
@@ -75,6 +87,7 @@ export default function RootLayout({
             {children}
           </main>
           <Footer />
+          <RevealObserver />
         </TooltipProvider>
       </body>
     </html>

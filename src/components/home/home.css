@@ -1,0 +1,92 @@
+/* Home page motion */
+
+.hero-in {
+  animation: hero-in 1.4s var(--ease-dream) both;
+  animation-delay: var(--d, 0s);
+}
+
+.hero-rise {
+  animation: hero-rise 1.6s var(--ease-dream) both;
+  animation-delay: var(--d, 0s);
+}
+
+/* While the falling-asleep intro plays, wait for the eyes to open */
+html[data-intro] .hero-in,
+html[data-intro] .hero-rise {
+  animation-delay: calc(var(--d, 0s) + 3.1s);
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translate3d(0, 16px, 0);
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translate3d(0, 70%, 0);
+  }
+}
+
+.hero-cue {
+  transform-origin: top;
+  animation: hero-cue 2.4s ease-in-out infinite;
+}
+
+@keyframes hero-cue {
+  0% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  60% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+
+/* Scroll-lit statement */
+.scroll-word {
+  opacity: clamp(0.14, calc(var(--p) * (var(--n) + 6) - var(--i)), 1);
+  transition: opacity 0.2s linear;
+}
+
+/* Experience tracklist rows */
+.track-row {
+  position: relative;
+  isolation: isolate;
+}
+
+.track-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 1.25rem;
+  background: linear-gradient(90deg, rgb(160 28 255 / 0.16), rgb(255 45 122 / 0.1), transparent 70%);
+  opacity: 0;
+  transform: scaleX(0.96);
+  transition:
+    opacity 0.6s var(--ease-dream),
+    transform 0.6s var(--ease-dream);
+}
+
+.track-row:hover::before {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-in,
+  .hero-rise,
+  .hero-cue {
+    animation: none;
+  }
+}
