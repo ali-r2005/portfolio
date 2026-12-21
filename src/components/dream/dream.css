@@ -235,6 +235,3 @@
   pointer-events: none;
 }
 
-[data-melting] > * {
-  opacity: calc(1 - var(--melt, 0) * 2.4) !important;
-}
