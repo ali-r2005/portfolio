@@ -3,6 +3,7 @@
 import { useEffect } from "react"
 import "./dream.css"
 import { DreamStars } from "./dream-stars"
+import { DreamFalling } from "./dream-falling"
 
 /**
  * The night sky behind every page: gradient sky, drifting colour, stars,
@@ -67,6 +68,7 @@ export function DreamBackground() {
         <div className="dream-blob dream-blob-b" />
 
         <DreamStars />
+        <DreamFalling />
 
         <div className="dream-vignette" />
       </div>
