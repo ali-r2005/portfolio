@@ -4,6 +4,7 @@ import { useEffect } from "react"
 import "./dream.css"
 import { DreamStars } from "./dream-stars"
 import { DreamFalling } from "./dream-falling"
+import { DreamMelt } from "./dream-melt"
 
 /**
  * The night sky behind every page: gradient sky, drifting colour, stars,
@@ -72,6 +73,8 @@ export function DreamBackground() {
 
         <div className="dream-vignette" />
       </div>
+
+      <DreamMelt />
 
       {/* Film grain sits above all content */}
       <div className="dream-grain" aria-hidden="true" />

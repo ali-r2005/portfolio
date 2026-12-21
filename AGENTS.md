@@ -52,7 +52,7 @@ Single dark theme: no light mode, no theme toggle. Every page sits on the global
 
 **Type classes** (`globals.css`): `ds-h1` (page title), `ds-h2` (section title, no dots), `ds-name` (hero), `ds-eyebrow` (small caps label), `ds-heatbar` (gradient divider).
 
-**Cards**: use the shadcn `Card`; glass blur is applied globally via `[data-slot="card"]`. Padding `p-6 md:p-8`, grid gaps `gap-6` or more, sections separated by `mb-16 md:mb-20`.
+**Cards**: use the shadcn `Card`; glass blur is applied globally via `[data-slot="card"]`. Every top-level card inside `<main>` melts into a star as it scrolls up (`src/components/dream/dream-melt.tsx`); it is skipped while an input inside the card has focus and for reduced motion. Padding `p-6 md:p-8`, grid gaps `gap-6` or more, sections separated by `mb-16 md:mb-20`.
 
 **Tokens**: use semantic tokens only (`bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `text-text-secondary`, `border-border`, `bg-primary` orange accent, `--heat-1..5`). No hardcoded hex in components.
 

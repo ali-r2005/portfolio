@@ -224,3 +224,17 @@
   z-index: 0;
   pointer-events: none;
 }
+
+/* Cards melting into stars (see dream-melt.tsx) */
+.dream-melt {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 20;
+  pointer-events: none;
+}
+
+[data-melting] > * {
+  opacity: calc(1 - var(--melt, 0) * 2.4) !important;
+}
