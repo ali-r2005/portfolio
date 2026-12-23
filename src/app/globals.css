@@ -388,3 +388,18 @@
     animation: none;
   }
 }
+
+/* Logo: the star drifts up and glints when the logo is hovered */
+.logo-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.7s var(--ease-dream), filter 0.7s var(--ease-dream);
+}
+.logo:hover .logo-star,
+a:focus-visible .logo-star {
+  transform: translateY(-14%) rotate(45deg) scale(1.08);
+  filter: drop-shadow(0 0 3px #ffd28a);
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-star { transition: none; }
+}

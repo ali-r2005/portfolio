@@ -58,7 +58,7 @@ Single dark theme: no light mode, no theme toggle. The site is one night that tu
 - `PageHeader`: `eyebrow`, `title` (h1), optional `subtitle` and `children` (buttons), then the heat bar.
 - `BackLink`: "Back to ..." link for detail pages.
 - `Navbar` (floating glass pill, hides on scroll down, full-screen mobile menu) and `Footer` (giant outlined name at dawn): rendered once in `layout.tsx`.
-- `Logo`: the single swappable brand slot. Replace only this component when the real logo is ready. Favicon/app icons (`src/app/icon0.svg`, `apple-icon.png`, `public/web-app-manifest-*.png`) still use the old logo.
+- `Logo` / `LogoMark`: the sleeping-eye mark (closed lid with lashes, a star rising above) plus the "Ali Rami" wordmark; its gradients live in `ThermalFilter`. The favicon and app icons (`src/app/favicon.ico`, `icon0.svg`, `icon1.png`, `apple-icon.png`, `public/web-app-manifest-*.png`) are drawn from the same mark: change them together.
 
 **Classes** (`globals.css`): `ds-display` (hero-size name), `ds-h1` (page title), `ds-h2` (section title), `ds-h3` (card/row title), `ds-eyebrow` (small caps label), `ds-lead` (intro paragraph), `ds-heat-text` (gradient text), `ds-heatbar` (gradient divider), `ds-glass` (glass panel), `ds-chip`, `ds-btn` (primary gradient pill), `ds-btn-ghost`, `ds-link` (underline grow), `ds-marquee`.
 
