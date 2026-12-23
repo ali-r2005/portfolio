@@ -85,7 +85,10 @@ void main() {
     float tone = clamp(lum * uGain * (0.75 + 0.45 * smoothstep(0.6, 1.0, d)), 0.0, 1.0);
     vec3 mc = ramp(mix(0.62, 1.0, tone), uDepth);
     float ghost = outer * (1.0 - lit) * 0.07;
-    float halo = exp(-max(d - 0.95, 0.0) / 0.38) * (1.0 - lit) * mix(0.42, 0.55, 1.0 - outer);
+    // Glow reaches exactly zero inside the quad (d = 2 at its edge), so the
+    // square the moon is drawn on never shows
+    float halo = exp(-max(d - 0.95, 0.0) / 0.38) * (1.0 - smoothstep(1.2, 1.9, d))
+      * (1.0 - lit) * mix(0.42, 0.55, 1.0 - outer);
     vec3 gc = mix(vec3(0.30, 0.22, 0.90), vec3(0.95, 0.55, 0.30), uDepth) * (0.6 + lum);
     vec3 hc = mix(vec3(0.62, 0.24, 1.0), vec3(1.0, 0.62, 0.22), uDepth);
     vec3 outc = mc * lit + gc * ghost + hc * halo;
