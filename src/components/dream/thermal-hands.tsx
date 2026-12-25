@@ -10,7 +10,27 @@ import { dream } from "./dream-store"
  * brings the hands together around the moon and warms everything toward dawn.
  *
  * Photos: Unsplash (free licence), moon by NASA via Unsplash.
+ *
+ * The moon's shadow glides into a new phase for each home section, like a
+ * time-lapse of the sky, through
+ * one lunar month: crescent, first quarter, gibbous, full, gibbous, last
+ * quarter, and the waning crescent that rises just before dawn.
  */
+
+// Phase angle of the sunlight: 0 = full, ±π = new. Positive = waxing.
+const HERO_PHASE = 2.35
+const PHASE_STOPS: [string, number][] = [
+  ["about", Math.PI / 2], // first quarter
+  ["work", 0.85], // waxing gibbous
+  ["stack", 0], // full moon
+  ["experience", -0.85], // waning gibbous
+  ["writing", -Math.PI / 2], // last quarter
+  ["contact", -2.35], // waning crescent, rising before dawn
+]
+// Spring that carries the phase between sections (rad/s², 1/s): eases in,
+// glides, settles in about a second and a half
+const PHASE_STIFFNESS = 9
+const PHASE_DAMPING = 6
 
 const VERT = `
 attribute vec2 aPos;
@@ -30,7 +50,11 @@ void main() {
 }`
 
 const FRAG = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 varying vec2 vUv;
 uniform sampler2D uTex;
 uniform float uDepth;
@@ -39,6 +63,7 @@ uniform float uOpacity;
 uniform float uMoon;
 uniform vec2 uTexSize;
 uniform vec4 uEdge; // fade widths: left, right, top, bottom
+uniform float uPhase; // moon phase angle, see PHASE_STOPS
 
 vec3 ramp(float t, float d) {
   vec3 c0 = vec3(0.03, 0.0, 0.2);
@@ -59,11 +84,14 @@ void main() {
   float d = 0.0;
 
   if (uMoon > 0.5) {
-    // NASA moon photo (lit lower half) used as the surface; the crescent
-    // shape itself is cut in the shader so it reads like the poster.
+    // NASA moon photo used as the surface. It is only lit on its lower half,
+    // so the disc is folded onto that half (skipping the shadowed band by its
+    // terminator) and every phase gets a real cratered surface.
     vec2 q = (vUv - 0.5) * 4.0; // 1.0 = moon radius
     d = length(q);
-    uv = (vec2(452.0, 118.0) + q * 380.0) / uTexSize;
+    float ys = 0.3 + 0.7 * abs(q.y);
+    float xs = q.x * sqrt(max(1.0 - ys * ys, 0.0)) / max(sqrt(max(1.0 - q.y * q.y, 0.0)), 0.001);
+    uv = (vec2(452.0, 118.0) + vec2(xs, ys) * 380.0) / uTexSize;
   }
 
   vec3 col = texture2D(uTex, clamp(uv, 0.0, 1.0)).rgb;
@@ -79,16 +107,20 @@ void main() {
   if (uMoon > 0.5) {
     vec2 q = (vUv - 0.5) * 4.0;
     float outer = 1.0 - smoothstep(0.975, 1.0, d);
-    float inner = smoothstep(0.96, 1.06, length(q - vec2(0.0, -0.36)));
-    float lit = outer * inner;
-    // Brighter toward the limb, like real sunlight on a crescent
-    float tone = clamp(lum * uGain * (0.75 + 0.45 * smoothstep(0.6, 1.0, d)), 0.0, 1.0);
+    // Phase: sunlight on a sphere, terminator softened a touch
+    vec3 n = vec3(q, sqrt(max(1.0 - d * d, 0.0)));
+    vec3 sun = vec3(0.0, sin(uPhase), cos(uPhase));
+    // Crater rims catch the light first, so the terminator is ragged, not a clean line
+    float lit = outer * smoothstep(-0.05, 0.1, dot(n, sun) + (lum - 0.45) * 0.09);
+    float full = 0.5 + 0.5 * cos(uPhase); // lit fraction of the disc
+    float tone = clamp(lum * uGain * (0.8 + 0.3 * smoothstep(0.6, 1.0, d)), 0.0, 1.0);
     vec3 mc = ramp(mix(0.62, 1.0, tone), uDepth);
-    float ghost = outer * (1.0 - lit) * 0.07;
+    // Earthshine: the dark side stays faintly visible, craters and all
+    float ghost = outer * (1.0 - lit) * (0.06 + 0.05 * lum);
     // Glow reaches exactly zero inside the quad (d = 2 at its edge), so the
     // square the moon is drawn on never shows
     float halo = exp(-max(d - 0.95, 0.0) / 0.38) * (1.0 - smoothstep(1.2, 1.9, d))
-      * (1.0 - lit) * mix(0.42, 0.55, 1.0 - outer);
+      * (1.0 - lit) * mix(0.42, 0.55, 1.0 - outer) * (0.75 + 0.5 * full);
     vec3 gc = mix(vec3(0.30, 0.22, 0.90), vec3(0.95, 0.55, 0.30), uDepth) * (0.6 + lum);
     vec3 hc = mix(vec3(0.62, 0.24, 1.0), vec3(1.0, 0.62, 0.22), uDepth);
     vec3 outc = mc * lit + gc * ghost + hc * halo;
@@ -148,6 +180,7 @@ export function ThermalHands() {
     const U = (n: string) => gl.getUniformLocation(prog, n)
     const uRes = U("uRes"), uCenter = U("uCenter"), uHalf = U("uHalf"), uRot = U("uRot"), uFlip = U("uFlip")
     const uDepth = U("uDepth"), uGain = U("uGain"), uOpacity = U("uOpacity"), uMoon = U("uMoon"), uTexSize = U("uTexSize"), uEdge = U("uEdge")
+    const uPhase = U("uPhase")
     gl.uniform1i(U("uTex"), 0)
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -162,6 +195,18 @@ export function ThermalHands() {
     let alive = true
     let ready = false
     let vel = 0
+
+    // Which phase the moon shows, and how fast its shadow is moving
+    let stops: { top: number; phase: number }[] = []
+    const measure = () => {
+      stops = PHASE_STOPS.flatMap(([id, phase]) => {
+        const el = document.getElementById(id)
+        return el ? [{ top: el.getBoundingClientRect().top + window.scrollY, phase }] : []
+      })
+    }
+    let shown = HERO_PHASE
+    let phaseVel = 0
+    let lastNow = 0
 
     const draw = (now: number) => {
       const w = canvas.width
@@ -181,6 +226,25 @@ export function ThermalHands() {
       gl.clear(gl.COLOR_BUFFER_BIT)
       gl.uniform2f(uRes, w, h)
       gl.uniform1f(uDepth, depth)
+
+      // Phase for the section in the middle of the screen
+      const probe = dream.scroll + vh * 0.5
+      let target = HERO_PHASE
+      for (const st of stops) if (probe >= st.top) target = st.phase
+      // The shadow glides toward the target phase on a spring
+      const dt = lastNow ? Math.min((now - lastNow) / 1000, 0.05) : 0
+      lastNow = now
+      if (reduceMotion) {
+        shown = target
+        phaseVel = 0
+      } else {
+        phaseVel += (PHASE_STIFFNESS * (target - shown) - PHASE_DAMPING * phaseVel) * dt
+        shown += phaseVel * dt
+        if (Math.abs(target - shown) < 0.0005 && Math.abs(phaseVel) < 0.001) {
+          shown = target
+          phaseVel = 0
+        }
+      }
 
       const place = (
         l: Layer,
@@ -241,7 +305,8 @@ export function ThermalHands() {
       const bobA = Math.sin(t * 0.7) * 0.008 * u
       const bobB = Math.sin(t * 0.55 + 1.7) * 0.009 * u
 
-      // Moon: small real crescent, lit side to the lower left like the poster
+      // Moon: small real moon in its current phase (waxing lit lower left)
+      gl.uniform1f(uPhase, shown)
       place(
         layers.moon,
         cx,
@@ -331,11 +396,16 @@ export function ThermalHands() {
     }
 
     resize()
+    measure()
+    // Section offsets move when the album shelf sizes itself or fonts load
+    const ro = new ResizeObserver(measure)
+    ro.observe(document.body)
     window.addEventListener("resize", resize)
     window.addEventListener("scroll", onScroll, { passive: true })
 
     return () => {
       alive = false
+      ro.disconnect()
       window.removeEventListener("resize", resize)
       window.removeEventListener("scroll", onScroll)
       if (raf) cancelAnimationFrame(raf)
