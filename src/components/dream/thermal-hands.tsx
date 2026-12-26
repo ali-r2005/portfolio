@@ -27,6 +27,11 @@ const PHASE_STOPS: [string, number][] = [
   ["writing", -Math.PI / 2], // last quarter
   ["contact", -2.35], // waning crescent, rising before dawn
 ]
+// Moon quad height in layout units (the disc is a quarter of it); the hands
+// step back by however much the moon grows past the original 0.26
+const MOON_SIZE = 0.32
+const MOON_GROW = (MOON_SIZE - 0.26) / 4
+
 // Spring that carries the phase between sections (rad/s², 1/s): eases in,
 // glides, settles in about a second and a half
 const PHASE_STIFFNESS = 9
@@ -311,7 +316,7 @@ export function ThermalHands() {
         layers.moon,
         cx,
         cy + Math.sin(t * 0.9) * u * 0.004,
-        0.26,
+        MOON_SIZE,
         0.8 + Math.sin(t * 0.4) * 0.03,
         1,
         1.35,
@@ -323,7 +328,7 @@ export function ThermalHands() {
       placeAt(
         layers.top,
         [170, 550],
-        [cx + 0.05 * u - sep * 0.8 + bobA * 0.6, cy - 0.085 * u - sep * 0.6 + bobA],
+        [cx + 0.05 * u - sep * 0.8 + bobA * 0.6, cy - (0.085 + MOON_GROW) * u - sep * 0.6 + bobA],
         0.96,
         1.43 + wobble - depth * 0.15,
         -1,
@@ -335,7 +340,7 @@ export function ThermalHands() {
       placeAt(
         layers.bottom,
         [680, 640],
-        [cx - 0.05 * u + sep * 0.75 - bobB * 0.5, cy + 0.15 * u + sep * 0.65 - bobB],
+        [cx - 0.05 * u + sep * 0.75 - bobB * 0.5, cy + (0.15 + MOON_GROW) * u + sep * 0.65 - bobB],
         0.84,
         0.62 - wobble - depth * 0.15,
         -1,
