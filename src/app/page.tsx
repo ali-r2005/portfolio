@@ -75,26 +75,28 @@ export default function HomePage() {
           className="mt-8 font-[family-name:var(--font-unbounded)] text-[clamp(1.6rem,3.6vw,3.1rem)] font-light leading-[1.18] tracking-[-0.02em] text-white"
           text="I turn ideas into real products. I like to understand a problem from both the technical and the business side, then design something scalable, maintainable and actually practical."
         />
-        <div className="mt-16 grid gap-10 md:grid-cols-[1.4fr_1fr] md:gap-16">
-          <p data-reveal className="ds-lead">
-            Over the past few years I&apos;ve worked across the full stack, and lately I live in the JavaScript and
-            TypeScript ecosystem: modern web apps, automation platforms and developer tools. Designing an API,
-            architecting a system or polishing an interface, I like building software that solves real problems,
-            and I keep learning better ways to do it.
-          </p>
-          <dl data-reveal style={i(1)} className="ds-glass divide-y divide-white/10 p-6 sm:p-8">
-            {[
-              ["Right now", `${now.role} at ${now.company}`],
-              ["Home ground", "TypeScript, React, Next.js, n8n"],
-              ["Builds", "Web apps, automations, dev tools"],
-            ].map(([k, v]) => (
-              <div key={k} className="flex flex-col gap-1 py-4 first:pt-0 last:pb-0">
-                <dt className="ds-eyebrow !text-[0.6rem]">{k}</dt>
-                <dd className="text-base text-white">{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <ScrollWords
+          className="mt-10 font-[family-name:var(--font-unbounded)] text-[clamp(1.6rem,3.6vw,3.1rem)] font-light leading-[1.18] tracking-[-0.02em] text-white"
+          text="Over the past few years I've worked across the full stack, and lately I live in the JavaScript and TypeScript ecosystem: modern web apps, automation platforms and developer tools. Designing an API, architecting a system or polishing an interface, I like building software that solves real problems, and I keep learning better ways to do it."
+        />
+        <dl
+          data-reveal
+          className="ds-glass mt-16 grid divide-y divide-white/10 p-6 sm:p-8 md:grid-cols-3 md:divide-x md:divide-y-0"
+        >
+          {[
+            ["Right now", `${now.role} at ${now.company}`],
+            ["Home ground", "TypeScript, React, Next.js, n8n"],
+            ["Builds", "Web apps, automations, dev tools"],
+          ].map(([k, v]) => (
+            <div
+              key={k}
+              className="flex flex-col gap-1 py-4 first:pt-0 last:pb-0 md:px-6 md:py-0 md:first:pl-0 md:last:pr-0"
+            >
+              <dt className="ds-eyebrow !text-[0.6rem]">{k}</dt>
+              <dd className="text-base text-white">{v}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       {/* Track 02 — Work (pinned record shelf) */}
